@@ -1,0 +1,2233 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>探索台中 Discover Taichung - 行程規劃大師</title>
+    <!-- Google Analytics (GA4) -->
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-XXXXXXXXXX"></script>
+    <script>
+        const GA_MEASUREMENT_ID = 'G-XXXXXXXXXX'; // 請替換為您的 GA4 衡量 ID
+        window.dataLayer = window.dataLayer || [];
+        function gtag(){dataLayer.push(arguments);}
+        gtag('js', new Date());
+        // 關閉自動頁面瀏覽追蹤，改由單頁路由手動發送以確保精確度
+        gtag('config', GA_MEASUREMENT_ID, { 'send_page_view': false });
+    </script>
+    <!-- Google Fonts Noto Sans TC -->
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@300;400;500;700;900&display=swap" rel="stylesheet">
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        'tc-blue': '#0EA5E9',   /* 天空藍 */
+                        'tc-orange': '#F97316', /* 暖橘色 */
+                        'tc-dark': '#0F172A',   /* 深板岩藍 */
+                        'tc-rose': '#F43F5E',   /* 玫瑰紅 */
+                    },
+                    fontFamily: {
+                        sans: ['"Noto Sans TC"', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* 隱藏捲軸但保留功能 */
+        .hide-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .hide-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+        
+        /* 漸顯動畫 */
+        .fade-in {
+            animation: fadeIn 0.4s ease-out forwards;
+            opacity: 0;
+            transform: translateY(12px);
+        }
+        @keyframes fadeIn {
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* 玻璃外框效果 (Glassmorphism) */
+        .glass-panel {
+            background: rgba(255, 255, 255, 0.85);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.25);
+        }
+
+        .glass-panel-dark {
+            background: rgba(15, 23, 42, 0.75);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        /* 水平背景漸層 */
+        .hero-bg {
+            background-image: linear-gradient(to right, rgba(15, 23, 42, 0.85), rgba(14, 165, 233, 0.4)), url('https://images.unsplash.com/photo-1477959858617-67f85cf4f1df?auto=format&fit=crop&w=1600&q=80');
+            background-size: cover;
+            background-position: center;
+        }
+
+        /* Toast 吐司通知動畫 */
+        .toast-show {
+            animation: slideInUp 0.3s ease-out forwards, fadeOut 0.3s ease-in 2.2s forwards;
+        }
+        @keyframes slideInUp {
+            from { transform: translateY(100%) translateX(-50%); opacity: 0; }
+            to { transform: translateY(0) translateX(-50%); opacity: 1; }
+        }
+        @keyframes fadeOut {
+            from { opacity: 1; }
+            to { opacity: 0; }
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 font-sans antialiased min-h-screen flex flex-col">
+
+    <!-- ==================== 1. 登入畫面 (Login Screen Overlay) ==================== -->
+    <div id="login-screen" class="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 backdrop-blur-md p-4 transition-all duration-500">
+        <div class="glass-panel rounded-3xl shadow-2xl p-6 sm:p-8 max-w-md w-full mx-auto fade-in">
+            <div class="text-center mb-6">
+                <!-- 標誌 -->
+                <div class="inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-gradient-to-tr from-tc-blue to-tc-orange text-white text-3xl mb-4 shadow-lg">
+                    <i class="fa-solid fa-plane-departure"></i>
+                </div>
+                <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900">探索台中</h1>
+                <p class="text-slate-500 mt-1.5 text-sm sm:text-base">在地人推薦指南 ＆ 專屬一日遊規劃</p>
+            </div>
+
+            <!-- 登入表單 -->
+            <form onsubmit="handleLogin(event)" class="space-y-4">
+                <div>
+                    <label class="block text-xs font-bold text-slate-600 uppercase tracking-wider mb-1">電子信箱或帳號</label>
+                    <div class="relative">
+                        <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center text-slate-400">
+                            <i class="fa-regular fa-envelope"></i>
+                        </span>
+                        <input id="login-username" type="text" placeholder="請輸入 admin" required
+                               class="w-full pl-10 pr-4 py-3 bg-white/70 border border-slate-200 rounded-xl text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-tc-blue focus:border-tc-blue transition-all text-sm">
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-bold text-slate-600 uppercase tracking-wider mb-1">密碼</label>
+                    <div class="relative">
+                        <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center text-slate-400">
+                            <i class="fa-solid fa-lock"></i>
+                        </span>
+                        <input id="login-password" type="password" placeholder="請輸入 123456" required
+                               class="w-full pl-10 pr-10 py-3 bg-white/70 border border-slate-200 rounded-xl text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-tc-blue focus:border-tc-blue transition-all text-sm">
+                        <button type="button" onclick="togglePasswordVisibility()" class="absolute inset-y-0 right-0 pr-3.5 flex items-center text-slate-400 hover:text-slate-600">
+                            <i id="password-toggle-icon" class="fa-regular fa-eye"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- 錯誤訊息提示 -->
+                <div id="login-error" class="hidden text-xs text-red-500 bg-red-50 border border-red-100 rounded-lg p-2.5 flex items-center gap-2">
+                    <i class="fa-solid fa-circle-exclamation"></i>
+                    <span>帳號或密碼輸入錯誤，請再試一次。</span>
+                </div>
+
+                <button type="submit"
+                        class="w-full bg-tc-blue hover:bg-sky-500 text-white rounded-xl py-3 font-bold text-sm tracking-wide shadow-md transition-all active:scale-[0.98]">
+                    登入會員
+                </button>
+            </form>
+
+            <div class="relative my-5">
+                <div class="absolute inset-0 flex items-center"><div class="w-full border-t border-slate-200"></div></div>
+                <div class="relative flex justify-center text-xs uppercase"><span class="bg-white/80 px-3 text-slate-400 font-medium">或</span></div>
+            </div>
+
+            <!-- 快速登入 & 訪客模式 -->
+            <div class="grid grid-cols-2 gap-3">
+                <button onclick="handleQuickLogin()" 
+                        class="w-full bg-tc-orange/10 hover:bg-tc-orange/20 text-tc-orange border border-tc-orange/20 rounded-xl py-2.5 text-xs font-bold transition-all active:scale-[0.98]">
+                    <i class="fa-solid fa-bolt mr-1"></i> 快速登入
+                </button>
+                <button onclick="handleGuestMode()" 
+                        class="w-full bg-slate-100 hover:bg-slate-200 text-slate-600 rounded-xl py-2.5 text-xs font-bold transition-all active:scale-[0.98]">
+                    訪客模式瀏覽
+                </button>
+            </div>
+            
+            <p class="text-center text-slate-400 text-xs mt-6 leading-relaxed">
+                ※ 提示：此為展示用網頁，您可使用快速登入，或輸入 `admin` 與 `123456` 登入。
+            </p>
+        </div>
+    </div>
+
+    <!-- ==================== 2. 主要網頁內容 (Main Content Wrap) ==================== -->
+    <div id="main-content" class="flex-grow flex flex-col">
+        <!-- 導覽列 Navbar -->
+        <nav class="bg-white/90 backdrop-blur-md sticky top-0 z-40 border-b border-slate-100 shadow-sm transition-all">
+            <div class="container mx-auto px-4 sm:px-6 py-3 flex justify-between items-center">
+                <!-- LOGO -->
+                <a href="#" onclick="showExplorePage(); return false;" class="flex items-center gap-2 text-tc-dark hover:opacity-90">
+                    <span class="flex items-center justify-center w-8 h-8 rounded-lg bg-tc-blue text-white text-base">
+                        <i class="fa-solid fa-map"></i>
+                    </span>
+                    <span class="font-black text-base sm:text-lg tracking-tight">探索台中 <span class="text-tc-blue">Planner</span></span>
+                </a>
+
+                <!-- 會員登入狀態 -->
+                <div id="nav-user-area" class="flex items-center gap-3">
+                    <!-- 訪客狀態 -->
+                    <button id="nav-login-btn" onclick="showLoginScreen()" 
+                            class="bg-tc-blue hover:bg-sky-500 text-white px-4 py-1.5 rounded-full text-xs font-bold shadow-sm transition-all">
+                        <i class="fa-solid fa-sign-in-alt mr-1"></i> 登入會員
+                    </button>
+                    <!-- 登入狀態 -->
+                    <div id="nav-user-info" class="hidden items-center gap-2 sm:gap-3">
+                        <!-- 管理後台按鈕 (僅系統管理員可見) -->
+                        <button id="nav-admin-btn" onclick="showAdminDashboardPage()" class="hidden bg-slate-900 text-white hover:bg-slate-800 px-3 py-1.5 rounded-full text-[10px] sm:text-xs font-bold shadow-sm transition-all flex items-center gap-1 active:scale-95">
+                            <i class="fa-solid fa-chart-line text-tc-blue"></i> 管理後台
+                        </button>
+                        <!-- 使用者頭像 (可點選跳轉至我的收藏) -->
+                        <button onclick="showFavoritesPage()" title="我的收藏景點"
+                                class="w-9 h-9 rounded-full bg-tc-blue/10 hover:bg-tc-blue/20 text-tc-blue flex items-center justify-center border border-tc-blue/15 text-sm transition-all focus:outline-none cursor-pointer hover:scale-105 active:scale-95">
+                            <i class="fa-solid fa-circle-user text-xl"></i>
+                        </button>
+                        <span class="text-xs sm:text-sm font-medium text-slate-600 hidden sm:inline">
+                            你好，<span id="nav-user-name" class="font-bold text-slate-800">台中旅人</span>
+                        </span>
+                        <!-- 收藏計數 (點擊亦可跳轉) -->
+                        <div onclick="showFavoritesPage()" title="查看我的收藏景點"
+                             class="flex items-center gap-1 bg-rose-50 hover:bg-rose-100 text-tc-rose px-2.5 py-1.5 rounded-full text-xs font-bold border border-rose-100 cursor-pointer hover:scale-105 active:scale-95 transition-all">
+                            <i class="fa-solid fa-heart animate-pulse"></i>
+                            <span id="favorites-count">0</span>
+                        </div>
+                        <button onclick="handleLogout()" title="登出"
+                                class="w-8 h-8 rounded-full bg-slate-100 hover:bg-red-50 text-slate-500 hover:text-red-500 flex items-center justify-center transition-all border border-slate-200 active:scale-95">
+                            <i class="fa-solid fa-arrow-right-from-bracket text-xs"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </nav>
+
+        <!-- Hero Section (首頁限定顯示) -->
+        <header id="hero-header" class="hero-bg relative overflow-hidden text-white py-16 sm:py-24 px-4">
+            <div class="container mx-auto max-w-3xl text-center relative z-10">
+                <span class="inline-block py-1 px-3 rounded-full bg-tc-orange text-white font-extrabold text-xs tracking-widest uppercase mb-4 shadow-sm">
+                    Taichung City Guide
+                </span>
+                <h1 class="text-3xl sm:text-4xl md:text-5xl font-black mb-4 tracking-tight leading-tight">
+                    探索台中，規劃專屬旅程
+                </h1>
+                <p class="text-slate-200 text-sm sm:text-base md:text-lg max-w-xl mx-auto font-light leading-relaxed mb-8">
+                    精選在地人私房景點。立即登入收藏景點，集滿 3 個即可自動規劃出完美的一日遊時間行程表！
+                </p>
+
+                <!-- 搜尋與二級篩選控制面板 -->
+                <div class="glass-panel p-4 rounded-2xl shadow-lg max-w-2xl mx-auto border border-white/20 text-slate-800">
+                    <div class="grid grid-cols-1 sm:grid-cols-12 gap-3">
+                        <!-- 搜尋輸入框 -->
+                        <div class="relative sm:col-span-7">
+                            <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center text-slate-400">
+                                <i class="fa-solid fa-magnifying-glass"></i>
+                            </span>
+                            <input id="search-input" type="text" oninput="handleFilterChange()" placeholder="搜尋景點名稱、特色標籤..."
+                                   class="w-full pl-9 pr-3 py-2.5 bg-white border border-slate-200 rounded-xl text-slate-800 focus:outline-none focus:ring-2 focus:ring-tc-blue text-sm">
+                        </div>
+                        <!-- 行政區篩選 -->
+                        <div class="relative sm:col-span-5">
+                            <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center text-slate-400">
+                                <i class="fa-solid fa-location-dot"></i>
+                            </span>
+                            <select id="district-select" onchange="handleFilterChange()"
+                                    class="w-full pl-9 pr-3 py-2.5 bg-white border border-slate-200 rounded-xl text-slate-800 focus:outline-none focus:ring-2 focus:ring-tc-blue text-sm appearance-none cursor-pointer">
+                                <option value="all">所有行政區 (全部)</option>
+                                <option value="西屯區">西屯區</option>
+                                <option value="西區">西區</option>
+                                <option value="北屯區">北屯區</option>
+                                <option value="南屯區">南屯區</option>
+                                <option value="中區">中區</option>
+                                <option value="東區">東區</option>
+                                <option value="北區">北區</option>
+                                <option value="清水區">清水區</option>
+                                <option value="和平區">和平區</option>
+                                <option value="新社區">新社區</option>
+                                <option value="后里區">后里區</option>
+                                <option value="霧峰區">霧峰區</option>
+                                <option value="豐原區">豐原區</option>
+                            </select>
+                            <span class="absolute inset-y-0 right-0 pr-3 flex items-center text-slate-400 pointer-events-none">
+                                <i class="fa-solid fa-chevron-down text-xs"></i>
+                            </span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <!-- 主內容區 -->
+        <main class="container mx-auto px-4 sm:px-6 py-8 flex-grow">
+            
+            <!-- ==================== 探索與列表視圖 (Explore View) ==================== -->
+            <div id="explore-view" class="space-y-8 fade-in">
+                <!-- 分類標籤 (Category Tabs) -->
+                <nav class="mb-8 overflow-hidden">
+                    <ul id="tabs-container" class="flex overflow-x-auto hide-scrollbar gap-2.5 pb-2 snap-x">
+                        <!-- Tabs will be generated by JS -->
+                    </ul>
+                </nav>
+
+                <!-- 景點卡片網格 (Grid) -->
+                <div id="spots-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+                    <!-- Cards will be generated by JS -->
+                </div>
+
+                <!-- 無結果提示 -->
+                <div id="no-results" class="hidden text-center py-20 text-slate-400">
+                    <i class="fa-solid fa-compass-drafting text-5xl mb-4 text-slate-300"></i>
+                    <p class="text-base sm:text-lg">目前沒有符合的景點，請嘗試其他關鍵字或分類。</p>
+                </div>
+            </div>
+
+            <!-- ==================== 我的收藏與一日遊視圖 (Favorites View) ==================== -->
+            <div id="favorites-view" class="hidden space-y-8 fade-in">
+                <!-- 收藏頁頂部標題與返回鈕 -->
+                <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 border-b border-slate-200 pb-4">
+                    <div>
+                        <h2 class="text-2xl sm:text-3xl font-black text-slate-900 flex items-center gap-2">
+                            <i class="fa-solid fa-heart text-tc-rose"></i> 我的收藏景點
+                        </h2>
+                        <p class="text-slate-500 text-xs sm:text-sm mt-1">在這裡管理您收藏的景點。集滿 3 個將為您開啟專屬的一日遊規劃與地圖路線！</p>
+                    </div>
+                    <button onclick="showExplorePage()" 
+                            class="bg-tc-blue hover:bg-sky-500 text-white text-xs sm:text-sm font-bold px-4 py-2.5 rounded-xl shadow-sm transition-all active:scale-95 flex items-center gap-1.5">
+                        <i class="fa-solid fa-compass"></i> 探索更多景點
+                    </button>
+                </div>
+
+                <!-- 收藏景點格線 (Grid) -->
+                <div id="favorites-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+                    <!-- Cards will be generated by JS -->
+                </div>
+
+                <!-- 收藏空狀態提示 -->
+                <div id="favorites-empty" class="hidden text-center py-16 sm:py-24 text-slate-400 bg-white rounded-3xl border border-slate-200/60 shadow-sm px-6">
+                    <div class="inline-flex items-center justify-center w-16 h-16 rounded-full bg-slate-50 text-slate-300 text-3xl mb-4 border border-slate-100">
+                        <i class="fa-regular fa-folder-open"></i>
+                    </div>
+                    <p class="text-lg font-bold text-slate-700">目前沒有收藏任何景點喔！</p>
+                    <p class="text-slate-400 text-sm mt-1 max-w-sm mx-auto leading-relaxed">您可以回到景點列表，點擊卡片右上角的愛心進行收藏，累積 3 個景點即可自動排定一日遊。</p>
+                    <button onclick="showExplorePage()" class="mt-6 inline-flex items-center gap-1.5 bg-tc-blue hover:bg-sky-500 text-white text-xs sm:text-sm font-bold px-5 py-2.5 rounded-xl shadow-md transition-all active:scale-95">
+                        <i class="fa-solid fa-compass"></i> 前往探索景點
+                    </button>
+                </div>
+
+                <!-- ==================== 一日遊行程展示區 (Itinerary Timeline View) ==================== -->
+                <section id="itinerary-section" class="hidden pt-6 border-t border-slate-200">
+                    <div class="max-w-2xl mx-auto">
+                        <div class="text-center mb-8">
+                            <span class="inline-flex items-center gap-1.5 py-1 px-3.5 rounded-full bg-tc-blue/10 text-tc-blue font-bold text-xs uppercase tracking-wider mb-2">
+                                <i class="fa-solid fa-route animate-bounce"></i> 規劃完成
+                            </span>
+                            <h2 class="text-2xl sm:text-3xl font-black text-slate-900">您的專屬台中一日遊行程</h2>
+                            <p class="text-slate-500 text-sm mt-2">系統已根據您收藏的 3 個景點自動排定最佳時間分配</p>
+                        </div>
+
+                        <!-- 行程卡片 & 時間軸 -->
+                        <div class="glass-panel rounded-3xl p-6 sm:p-8 shadow-xl border border-slate-200/80 relative">
+                            <!-- 頂部操作按鈕 -->
+                            <div class="flex flex-col sm:flex-row justify-between items-stretch sm:items-center gap-3 mb-6 pb-4 border-b border-slate-100">
+                                <div class="flex flex-col sm:flex-row gap-2 flex-grow">
+                                    <button onclick="copyItineraryText()" 
+                                            class="bg-tc-blue hover:bg-sky-500 text-white text-xs sm:text-sm font-bold px-4 py-2.5 rounded-xl shadow-sm transition-all active:scale-95 flex items-center justify-center gap-1.5">
+                                        <i class="fa-regular fa-copy"></i> 複製行程表
+                                    </button>
+                                    <a id="btn-google-maps-route" href="#" target="_blank" rel="noopener noreferrer" onclick="trackRouteClick()"
+                                       class="bg-emerald-600 hover:bg-emerald-500 text-white text-xs sm:text-sm font-bold px-4 py-2.5 rounded-xl shadow-sm transition-all active:scale-95 flex items-center justify-center gap-1.5">
+                                        <i class="fa-solid fa-map-location-dot"></i> 開啟 Google Maps 路線
+                                    </a>
+                                </div>
+                                <button onclick="clearFavorites()" 
+                                        class="bg-slate-100 hover:bg-red-50 text-slate-600 hover:text-red-500 text-xs sm:text-sm font-semibold px-4 py-2.5 rounded-xl transition-all flex items-center justify-center gap-1.5 border border-slate-200">
+                                    <i class="fa-regular fa-trash-can"></i> 清空重選
+                                </button>
+                            </div>
+
+                            <!-- 垂直時間軸容器 -->
+                            <div id="timeline-container" class="relative pl-6 sm:pl-8 border-l-2 border-dashed border-sky-100 space-y-8 py-2">
+                                <!-- 時間軸內容將由 JS 動態生成 -->
+                            </div>
+                        </div>
+                    </div>
+                </section>
+            </div>
+
+            <!-- ==================== 7. 管理員數據儀表板 (Admin Dashboard View) ==================== -->
+            <div id="admin-dashboard-view" class="hidden space-y-8 fade-in">
+                <!-- 頂部標題與返回 -->
+                <div class="flex justify-between items-center border-b border-slate-200 pb-4">
+                    <div>
+                        <h2 class="text-2xl sm:text-3xl font-black text-slate-900 flex items-center gap-2">
+                            <i class="fa-solid fa-chart-pie text-tc-blue"></i> 景點數據分析後台
+                        </h2>
+                        <p class="text-slate-500 text-xs sm:text-sm mt-1">即時追蹤旅客的點擊偏好與行程收藏熱門度指標</p>
+                    </div>
+                    <div class="flex gap-2">
+                        <button onclick="toggleAddSpotModal(true)" class="bg-tc-blue hover:bg-sky-500 text-white text-xs sm:text-sm font-bold px-4 py-2.5 rounded-xl transition-all shadow-md flex items-center gap-1.5 active:scale-95">
+                            <i class="fa-solid fa-plus animate-pulse"></i> 新增推薦景點
+                        </button>
+                        <button onclick="showExplorePage()" class="bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs sm:text-sm font-bold px-4 py-2.5 rounded-xl transition-all border border-slate-200 flex items-center gap-1.5 active:scale-95">
+                            <i class="fa-solid fa-arrow-left"></i> 返回前台
+                        </button>
+                    </div>
+                </div>
+
+                <!-- 數據概覽卡片組 -->
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-6">
+                    <div class="glass-panel p-5 rounded-2xl border border-slate-200/80 shadow-sm flex items-center gap-4">
+                        <div class="w-12 h-12 rounded-xl bg-tc-blue/10 text-tc-blue flex items-center justify-center text-xl flex-shrink-0"><i class="fa-solid fa-eye"></i></div>
+                        <div>
+                            <p class="text-xs text-slate-500 font-bold uppercase">總景點點擊量</p>
+                            <h3 id="dash-total-clicks" class="text-2xl font-black text-slate-900 mt-1">0</h3>
+                        </div>
+                    </div>
+                    <div class="glass-panel p-5 rounded-2xl border border-slate-200/80 shadow-sm flex items-center gap-4">
+                        <div class="w-12 h-12 rounded-xl bg-rose-50 text-tc-rose flex items-center justify-center text-xl flex-shrink-0"><i class="fa-solid fa-heart"></i></div>
+                        <div>
+                            <p class="text-xs text-slate-500 font-bold uppercase">總行程收藏量</p>
+                            <h3 id="dash-total-collects" class="text-2xl font-black text-slate-900 mt-1">0</h3>
+                        </div>
+                    </div>
+                    <div class="glass-panel p-5 rounded-2xl border border-slate-200/80 shadow-sm flex items-center gap-4">
+                        <div class="w-12 h-12 rounded-xl bg-emerald-50 text-emerald-500 flex items-center justify-center text-xl flex-shrink-0"><i class="fa-solid fa-route"></i></div>
+                        <div>
+                            <p class="text-xs text-slate-500 font-bold uppercase">目前使用人數 (模擬)</p>
+                            <h3 class="text-2xl font-black text-slate-900 mt-1">12 <span class="text-xs text-emerald-500 font-medium">● 在線</span></h3>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 熱門圖表分析 (三欄) -->
+                <div class="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-8">
+                    <!-- 點擊排行圖表 -->
+                    <div class="glass-panel p-6 rounded-3xl border border-slate-200/80 shadow-sm space-y-4">
+                        <h4 class="font-bold text-slate-900 flex items-center gap-1.5 text-sm sm:text-base"><i class="fa-solid fa-fire text-amber-500"></i> 熱門點擊 Top 5</h4>
+                        <div id="chart-clicks-container" class="space-y-4 pt-2">
+                            <!-- 長條圖 JS 渲染 -->
+                        </div>
+                    </div>
+                    <!-- 收藏排行圖表 -->
+                    <div class="glass-panel p-6 rounded-3xl border border-slate-200/80 shadow-sm space-y-4">
+                        <h4 class="font-bold text-slate-900 flex items-center gap-1.5 text-sm sm:text-base"><i class="fa-solid fa-heart text-tc-rose animate-pulse"></i> 熱門收藏 Top 5</h4>
+                        <div id="chart-collects-container" class="space-y-4 pt-2">
+                            <!-- 長條圖 JS 渲染 -->
+                        </div>
+                    </div>
+                    <!-- 地區熱門度分析 -->
+                    <div class="glass-panel p-6 rounded-3xl border border-slate-200/80 shadow-sm space-y-4">
+                        <h4 class="font-bold text-slate-900 flex items-center gap-1.5 text-sm sm:text-base"><i class="fa-solid fa-location-dot text-emerald-500"></i> 地區熱門度分析 Top 5</h4>
+                        <div id="chart-districts-container" class="space-y-4 pt-2">
+                            <!-- 長條圖 JS 渲染 -->
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 景點數據清單明細 (表格) -->
+                <div class="glass-panel rounded-3xl border border-slate-200/80 shadow-sm overflow-hidden">
+                    <div class="p-6 border-b border-slate-100"><h4 class="font-bold text-slate-900 text-sm sm:text-base">所有景點數據明細</h4></div>
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left text-xs sm:text-sm text-slate-600">
+                            <thead class="bg-slate-50 text-slate-700 uppercase font-bold text-[11px] tracking-wider border-b border-slate-100">
+                                <tr>
+                                    <th class="px-6 py-3.5">景點名稱</th>
+                                    <th class="px-6 py-3.5">行政區</th>
+                                    <th class="px-6 py-3.5">分類</th>
+                                    <th class="px-6 py-3.5 text-center">詳細點擊量</th>
+                                    <th class="px-6 py-3.5 text-center">行程收藏量</th>
+                                    <th class="px-6 py-3.5 text-center">綜合人氣指數</th>
+                                </tr>
+                            </thead>
+                            <tbody id="dash-table-body" class="divide-y divide-slate-100">
+                                <!-- 表格明細 JS 渲染 -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- ==================== 4. 景點詳細彈窗 (Spot Details Modal) ==================== -->
+    <div id="detail-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4 transition-all duration-300">
+        <div class="bg-white rounded-3xl shadow-2xl overflow-hidden max-w-lg w-full mx-auto fade-in border border-slate-100 flex flex-col max-h-[90vh]">
+            <!-- 圖片與關閉按鈕 -->
+            <div class="relative h-48 sm:h-56 flex-shrink-0 bg-slate-100">
+                <img id="modal-image" src="" alt="" class="w-full h-full object-cover">
+                <button onclick="closeDetailModal()" class="absolute top-4 right-4 w-9 h-9 rounded-full bg-black/40 hover:bg-black/60 text-white flex items-center justify-center transition-all">
+                    <i class="fa-solid fa-xmark text-sm"></i>
+                </button>
+                <div class="absolute bottom-4 left-4 bg-white/90 backdrop-blur-sm px-3 py-1.5 rounded-xl text-xs font-bold text-tc-dark shadow-sm">
+                    <i class="fa-solid fa-location-dot text-tc-blue mr-1"></i><span id="modal-district">區域</span>
+                </div>
+            </div>
+
+            <!-- 內容區 -->
+            <div class="p-6 overflow-y-auto flex-grow space-y-4">
+                <div>
+                    <h3 id="modal-name" class="text-xl sm:text-2xl font-black text-slate-900">景點名稱</h3>
+                    <div id="modal-tags" class="flex flex-wrap gap-1.5 mt-2">
+                        <!-- 標籤 -->
+                    </div>
+                </div>
+
+                <div class="bg-slate-50 rounded-2xl p-4 border border-slate-100 space-y-2 text-xs sm:text-sm">
+                    <div class="flex items-center text-slate-600">
+                        <i class="fa-regular fa-clock w-5 text-tc-blue text-center mr-1"></i>
+                        <span class="font-bold text-slate-700">建議停留：</span>
+                        <span id="modal-duration">2 小時</span>
+                    </div>
+                    <div class="flex items-center text-slate-600">
+                        <i class="fa-regular fa-calendar-check w-5 text-tc-blue text-center mr-1"></i>
+                        <span class="font-bold text-slate-700">最佳造訪時段：</span>
+                        <span id="modal-best-time">全天皆宜</span>
+                    </div>
+                </div>
+
+                <div>
+                    <h4 class="font-bold text-slate-800 mb-1">景點介紹</h4>
+                    <p id="modal-intro" class="text-slate-600 text-sm leading-relaxed">介紹文字</p>
+                </div>
+
+                <!-- ==================== 新增：評論與評分專區 ==================== -->
+                <div class="border-t border-slate-100 pt-5 mt-5 space-y-4">
+                    <div class="flex justify-between items-center">
+                        <h4 class="font-black text-slate-900 text-sm sm:text-base flex items-center gap-1.5">
+                            <i class="fa-regular fa-comments text-tc-blue text-base"></i> 旅客評價
+                            <span id="modal-reviews-summary" class="text-xs bg-yellow-50 text-tc-orange border border-yellow-100/50 px-2 py-0.5 rounded-full font-bold">★ 0.0 (0 則)</span>
+                        </h4>
+                        <!-- 撰寫評論按鈕 -->
+                        <button id="btn-show-write-review" onclick="toggleReviewForm(true)" class="text-xs font-bold text-tc-blue hover:text-sky-600 transition-colors">
+                            <i class="fa-regular fa-edit"></i> 撰寫評論
+                        </button>
+                    </div>
+
+                    <!-- 評論填寫表單 (預設隱藏) -->
+                    <form id="review-form" onsubmit="submitReview(event)" class="hidden bg-slate-50 border border-slate-200/60 p-4 rounded-2xl space-y-3 fade-in">
+                        <div class="flex items-center justify-between">
+                            <span class="text-xs font-bold text-slate-700">給予評分：</span>
+                            <!-- 五星選擇按鈕組 -->
+                            <div class="flex gap-1 text-slate-300" id="star-selector">
+                                <button type="button" onclick="setReviewRating(1)" class="star-btn hover:scale-110 transition-transform text-lg text-slate-300" data-val="1"><i class="fa-solid fa-star"></i></button>
+                                <button type="button" onclick="setReviewRating(2)" class="star-btn hover:scale-110 transition-transform text-lg text-slate-300" data-val="2"><i class="fa-solid fa-star"></i></button>
+                                <button type="button" onclick="setReviewRating(3)" class="star-btn hover:scale-110 transition-transform text-lg text-slate-300" data-val="3"><i class="fa-solid fa-star"></i></button>
+                                <button type="button" onclick="setReviewRating(4)" class="star-btn hover:scale-110 transition-transform text-lg text-slate-300" data-val="4"><i class="fa-solid fa-star"></i></button>
+                                <button type="button" onclick="setReviewRating(5)" class="star-btn hover:scale-110 transition-transform text-lg text-slate-300" data-val="5"><i class="fa-solid fa-star"></i></button>
+                            </div>
+                        </div>
+                        <div>
+                            <textarea id="review-content" rows="2" placeholder="分享您對此景點的真實體驗（例如：是否有插座、安靜程度、餐點推薦等）..." required
+                                      class="w-full p-3 bg-white border border-slate-200 rounded-xl text-xs sm:text-sm text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-tc-blue transition-all"></textarea>
+                        </div>
+                        <div class="flex justify-end gap-2 text-xs">
+                            <button type="button" onclick="toggleReviewForm(false)" class="px-3 py-2 bg-slate-200 text-slate-600 rounded-xl font-bold transition-all active:scale-95">取消</button>
+                            <button type="submit" class="px-4 py-2 bg-tc-blue hover:bg-sky-500 text-white rounded-xl font-bold shadow-sm transition-all active:scale-95">提交評價</button>
+                        </div>
+                    </form>
+
+                    <!-- 評論滾動列表 -->
+                    <div id="modal-reviews-list" class="space-y-3 max-h-56 overflow-y-auto pr-1 hide-scrollbar">
+                        <!-- 由 JS 動態生成評論項目 -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- 底部動作按鈕 -->
+            <div class="p-4 bg-slate-50 border-t border-slate-100 flex gap-3 flex-shrink-0">
+                <button id="modal-collect-btn" onclick="" 
+                        class="flex-grow bg-tc-orange hover:bg-orange-500 text-white py-2.5 rounded-xl text-xs sm:text-sm font-bold shadow-md transition-all active:scale-[0.98] flex items-center justify-center gap-1.5">
+                    <i class="fa-solid fa-heart"></i>
+                    <span>加入收藏</span>
+                </button>
+                <a id="modal-map-link" href="" target="_blank" rel="noopener noreferrer"
+                   class="flex-grow bg-tc-blue hover:bg-sky-500 text-white py-2.5 rounded-xl text-xs sm:text-sm font-bold shadow-md transition-all active:scale-[0.98] flex items-center justify-center gap-1.5">
+                    <i class="fa-solid fa-map-location-dot"></i>
+                    <span>查看 Google 地圖</span>
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== 5. 規劃行程確認彈窗 (Itinerary Prompt Alert Modal) ==================== -->
+    <div id="prompt-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4 transition-all duration-300">
+        <div class="glass-panel rounded-3xl shadow-2xl p-6 sm:p-8 max-w-sm w-full mx-auto text-center fade-in border border-white/30">
+            <div class="inline-flex items-center justify-center w-14 h-14 rounded-full bg-emerald-50 text-emerald-500 text-2xl mb-4 border border-emerald-100">
+                <i class="fa-solid fa-route"></i>
+            </div>
+            <h3 class="text-lg sm:text-xl font-extrabold text-slate-900">恭喜！您已蒐集了 3 個景點</h3>
+            <p class="text-slate-600 text-sm mt-3 leading-relaxed">
+                是否要立即為您規劃相對應的一日遊行程與時間分配？
+            </p>
+            <div class="mt-6 flex flex-col sm:flex-row gap-2.5">
+                <button onclick="confirmPlanItinerary()" 
+                        class="w-full bg-tc-blue hover:bg-sky-500 text-white py-2.5 rounded-xl text-sm font-bold shadow-md transition-all active:scale-[0.98]">
+                    立即規劃
+                </button>
+                <button onclick="closePromptModal()" 
+                        class="w-full bg-slate-100 hover:bg-slate-200 text-slate-600 py-2.5 rounded-xl text-sm font-semibold transition-all active:scale-[0.98]">
+                    先不用，再逛逛
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== 新增：上傳新景點彈窗 (Add Spot Modal) ==================== -->
+    <div id="add-spot-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4 transition-all duration-300">
+        <div class="bg-white rounded-3xl shadow-2xl overflow-hidden max-w-md w-full mx-auto border border-slate-100 flex flex-col max-h-[90vh] fade-in">
+            <div class="p-6 border-b border-slate-100 flex justify-between items-center bg-slate-50">
+                <h3 class="text-lg font-black text-slate-900 flex items-center gap-1.5"><i class="fa-solid fa-circle-plus text-tc-blue"></i> 新增推薦景點</h3>
+                <button onclick="toggleAddSpotModal(false)" class="w-8 h-8 rounded-full bg-slate-200/60 hover:bg-slate-200 text-slate-500 flex items-center justify-center transition-all"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <form id="add-spot-form" onsubmit="submitNewSpot(event)" class="p-6 overflow-y-auto flex-grow space-y-4 text-xs sm:text-sm">
+                <div>
+                    <label class="block font-bold text-slate-700 mb-1">景點名稱</label>
+                    <input id="add-name" type="text" placeholder="例如：西區隱藏咖啡" required
+                           class="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-xl text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-tc-blue transition-all">
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block font-bold text-slate-700 mb-1">行政區</label>
+                        <select id="add-district" required class="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-xl text-slate-800 focus:outline-none focus:ring-2 focus:ring-tc-blue transition-all">
+                            <option value="西屯區">西屯區</option>
+                            <option value="西區">西區</option>
+                            <option value="中區">中區</option>
+                            <option value="北屯區">北屯區</option>
+                            <option value="南屯區">南屯區</option>
+                            <option value="北區">北區</option>
+                            <option value="南區">南區</option>
+                            <option value="東區">東區</option>
+                            <option value="清水區">清水區</option>
+                            <option value="和平區">和平區</option>
+                            <option value="新社區">新社區</option>
+                            <option value="后里區">后里區</option>
+                            <option value="霧峰區">霧峰區</option>
+                            <option value="豐原區">豐原區</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block font-bold text-slate-700 mb-1">主要分類</label>
+                        <select id="add-category" required class="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-xl text-slate-800 focus:outline-none focus:ring-2 focus:ring-tc-blue transition-all">
+                            <option value="nature">自然風景 Nature</option>
+                            <option value="culture">文化藝術 Culture</option>
+                            <option value="food">美食市集 Food</option>
+                            <option value="family">親子休閒 Family</option>
+                        </select>
+                    </div>
+                </div>
+                <div>
+                    <label class="block font-bold text-slate-700 mb-1">建議停留時間</label>
+                    <input id="add-duration" type="text" placeholder="例如：2 小時" required
+                           class="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-xl text-slate-800 focus:outline-none focus:ring-2 focus:ring-tc-blue transition-all">
+                </div>
+                <div>
+                    <label class="block font-bold text-slate-700 mb-1">最佳造訪時段</label>
+                    <input id="add-bestTime" type="text" placeholder="例如：下午 (14:00 - 16:30)" required
+                           class="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-xl text-slate-800 focus:outline-none focus:ring-2 focus:ring-tc-blue transition-all">
+                </div>
+                <div>
+                    <label class="block font-bold text-slate-700 mb-1">特色標籤 (以半形逗號分隔)</label>
+                    <input id="add-tags" type="text" placeholder="例如：#數位游牧,#不限時咖啡廳,#提供插座" required
+                           class="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-xl text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-tc-blue transition-all">
+                </div>
+                <div>
+                    <label class="block font-bold text-slate-700 mb-1">上傳景點照片</label>
+                    <input id="add-image" type="file" accept="image/*" required
+                           class="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-xl text-slate-800 focus:outline-none focus:ring-2 focus:ring-tc-blue transition-all file:mr-4 file:py-1 file:px-3 file:rounded-md file:border-0 file:text-xs file:font-semibold file:bg-tc-blue file:text-white hover:file:bg-sky-500 cursor-pointer">
+                </div>
+                <div>
+                    <label class="block font-bold text-slate-700 mb-1">景點簡介</label>
+                    <textarea id="add-intro" rows="3" placeholder="請輸入景點特色介紹..." required
+                              class="w-full p-3 bg-slate-50 border border-slate-200 rounded-xl text-slate-800 focus:outline-none focus:ring-2 focus:ring-tc-blue transition-all"></textarea>
+                </div>
+                <div class="pt-2 flex gap-3">
+                    <button type="button" onclick="toggleAddSpotModal(false)" class="flex-grow bg-slate-100 hover:bg-slate-200 text-slate-600 py-2.5 rounded-xl font-bold transition-all active:scale-95">取消</button>
+                    <button type="submit" class="flex-grow bg-tc-blue hover:bg-sky-500 text-white py-2.5 rounded-xl font-bold shadow-md transition-all active:scale-95">提交景點</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ==================== 6. Toast 全域吐司通知 (Toast Notification) ==================== -->
+    <div id="toast-notification" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 bg-slate-900/90 backdrop-blur text-white px-5 py-3 rounded-2xl shadow-xl flex items-center gap-2.5 text-xs sm:text-sm font-medium transition-all opacity-0 pointer-events-none">
+        <i id="toast-icon" class="fa-solid fa-check text-tc-blue text-base"></i>
+        <span id="toast-message">操作成功</span>
+    </div>
+
+    <!-- Footer -->
+    <footer class="bg-tc-dark text-slate-400 py-8 mt-16 flex-shrink-0 text-center sm:text-left">
+        <div class="container mx-auto px-4 sm:px-6 flex flex-col md:flex-row justify-between items-center gap-4">
+            <div>
+                <h4 class="text-lg font-bold text-white mb-1">探索台中 Discover Taichung</h4>
+                <p class="text-xs text-slate-500">專為旅人打造的在地景點規劃指南，幫你一鍵排定完美行程。</p>
+            </div>
+            <div class="text-xs text-slate-500 text-center md:text-right whitespace-nowrap">
+                <p>&copy; 2026 Discover Taichung. All Rights Reserved.</p>
+                <p class="mt-1">Designed with <span class="text-tc-rose">♥</span> in Taiwan</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- JavaScript 邏輯與資料 -->
+    <script>
+        // 1. 擴展版景點資料庫 (加入建議停留時間與最佳時間段)
+        let spotsData = [
+            // 自然風景 Nature
+            {
+                id: 'n1', category: 'nature', name: '高美濕地', district: '清水區',
+                intro: '台灣最美夕陽，擁有豐富的潮間帶生態與壯觀風車陣，適合散步拍照。',
+                tags: ['#夕陽絕景', '#生態保育', '#網美必訪'], featured: true,
+                duration: '2 小時', bestTime: '下午 (16:00 - 18:00)',
+                image: 'https://images.unsplash.com/photo-1543164912-70b09ba068f0?auto=format&fit=crop&w=600&q=80'
+            },
+            {
+                id: 'n2', category: 'nature', name: '大坑風景區', district: '北屯區',
+                intro: '被譽為台中後花園，擁有 12 條不同難度的特色原木棧登山步道。',
+                tags: ['#森林浴', '#登山健行', '#戶外健身'], featured: false,
+                duration: '2.5 小時', bestTime: '上午 (08:30 - 11:00)',
+                image: 'https://images.unsplash.com/photo-1542224566-6e85f2e6772f?auto=format&fit=crop&w=600&q=80'
+            },
+            {
+                id: 'n3', category: 'nature', name: '武陵農場', district: '和平區',
+                intro: '四季皆美的高山農場，賞櫻花、賞落羽松的絕佳避暑與賞景勝地。',
+                tags: ['#高山景致', '#季節限定', '#適合全家'], featured: true,
+                duration: '3 小時', bestTime: '上午 (09:00 - 12:00)',
+                image: 'https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?auto=format&fit=crop&w=600&q=80'
+            },
+            {
+                id: 'n4', category: 'nature', name: '望高寮夜景公園', district: '南屯區',
+                intro: '擁有半圓形階梯式觀景台，是俯瞰大台中盆地百萬璀璨夜景的最佳去處。',
+                tags: ['#百萬夜景', '#約會聖地', '#免門票'], featured: false,
+                duration: '1.5 小時', bestTime: '晚上 (19:30 - 21:00)',
+                image: 'https://images.unsplash.com/photo-1477959858617-67f85cf4f1df?auto=format&fit=crop&w=600&q=80'
+            },
+            {
+                id: 'n5', category: 'nature', name: '新社莊園古堡', district: '新社區',
+                intro: '彷彿置身歐洲中古世紀，充滿異國風情的古堡、噴泉、石橋與湖畔。',
+                tags: ['#城堡拍照', '#情侶約會', '#攝影勝地'], featured: false,
+                duration: '2 小時', bestTime: '下午 (13:30 - 15:30)',
+                image: 'https://images.unsplash.com/photo-1582555172866-f73bb12a2ab3?auto=format&fit=crop&w=600&q=80'
+            },
+            {
+                id: 'n6', category: 'nature', name: '大雪山國家森林遊樂區', district: '和平區',
+                intro: '擁有豐富的高山森林生態，是觀賞巨木群、漫步雲海、看日出與賞鳥的避暑勝地。',
+                tags: ['#森林浴', '#巨木群', '#雲海日出'], featured: true,
+                duration: '4 小時', bestTime: '上午 (09:00 - 13:00)',
+                image: 'https://images.unsplash.com/photo-1448375240586-882707db888b?auto=format&fit=crop&w=600&q=80'
+            },
+            {
+                id: 'n7', category: 'nature', name: '谷關溫泉風景區', district: '和平區',
+                intro: '聞名全台的溫泉山谷，群山環抱，擁有免費溫泉泡腳池、溫泉文化館與捎來吊橋步道。',
+                tags: ['#溫泉泡湯', '#吊橋山景', '#免費足湯'], featured: false,
+                duration: '3 小時', bestTime: '下午 (14:00 - 17:00)',
+                image: 'https://images.unsplash.com/photo-1542224566-6e85f2e6772f?auto=format&fit=crop&w=600&q=80'
+            },
+            {
+                id: 'n8', category: 'nature', name: '八仙山國家森林遊樂區', district: '和平區',
+                intro: '曾為台灣三大林場之一，擁有清澈冰涼的十文溪、茂密唯美的竹林步道與豐富的鳥類生態。',
+                tags: ['#溪流步道', '#森林鐵道', '#賞鳥勝地'], featured: false,
+                duration: '3 小時', bestTime: '上午 (09:30 - 12:30)',
+                image: 'https://images.unsplash.com/photo-1473448912268-2022ce9509d8?auto=format&fit=crop&w=600&q=80'
+            },
+            {
+                id: 'n9', category: 'nature', name: '麗水漁港', district: '龍井區',
+                intro: '百年港口改建的藍白配色希臘風觀景台，是欣賞烏溪出海口日落與賞鳥的網美拍照聖地。',
+                tags: ['#希臘風情', '#夕陽絕景', '#情侶約會'], featured: false,
+                duration: '1.5 小時', bestTime: '下午 (16:30 - 18:00)',
+                image: 'https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=600&q=80'
+            },
+
+            // 文化藝術 Culture
+            {
+                id: 'c1', category: 'culture', name: '國立台灣美術館', district: '西區',
+                intro: '亞洲最大的美術館之一，擁有寬廣的戶外雕塑公園。館內設有安靜的圖書資料中心與閱覽室，並提供免費插座與自修座，是文藝愛好者安靜思考與獨旅的完美去處。',
+                tags: ['#藝術薰陶', '#獨旅推薦', '#免門票', '#安靜閱讀'], featured: true,
+                duration: '2 小時', bestTime: '上午 (10:00 - 12:00)',
+                image: 'https://images.unsplash.com/photo-1518998053401-a4149019dae6?auto=format&fit=crop&w=600&q=80'
+            },
+            {
+                id: 'c2', category: 'culture', name: '審計新村', district: '西區',
+                intro: '省府時期老宿舍改造的青年文創聚落，充滿手創市集、風格雜貨與咖啡店。',
+                tags: ['#文青最愛', '#手創市集', '#網美必訪'], featured: true,
+                duration: '1.5 小時', bestTime: '下午 (14:00 - 15:30)',
+                image: 'https://images.unsplash.com/photo-1555529902-5261145633bf?auto=format&fit=crop&w=600&q=80'
+            },
+            {
+                id: 'c3', category: 'culture', name: '臺中國家歌劇院', district: '西屯區',
+                intro: '國際大師伊東豊雄設計的「美聲涵洞」曲牆建築。館內設有許多安靜的休息角落、讀書空間與精選文創書店，適合獨自前來漫步、尋找寫作靈感與慢遊。',
+                tags: ['#大師建築', '#獨旅推薦', '#文創空間'], featured: false,
+                duration: '1.5 小時', bestTime: '下午 (13:00 - 14:30)',
+                image: 'https://images.unsplash.com/photo-1600607688969-a5bfcd646154?auto=format&fit=crop&w=600&q=80'
+            },
+            {
+                id: 'c4', category: 'culture', name: '彩虹眷村', district: '南屯區',
+                intro: '彩虹爺爺一筆一畫打造的童趣彩繪眷村，色彩斑斕，充滿奇幻與正能量。',
+                tags: ['#拍照熱點', '#傳統眷村', '#彩繪藝術'], featured: false,
+                duration: '1 小時', bestTime: '上午 (09:30 - 10:30)',
+                image: 'https://images.unsplash.com/photo-1513682121497-80211f36a790?auto=format&fit=crop&w=600&q=80'
+            },
+            {
+                id: 'c5', category: 'culture', name: '霧峰林家宮保第園區', district: '霧峰區',
+                intro: '台灣保存最完整且精緻的清代官紳宅第，融合閩南與福州式建築風華。',
+                tags: ['#古蹟巡禮', '#歷史建築', '#專人導覽'], featured: false,
+                duration: '2 小時', bestTime: '上午 (10:00 - 12:00)',
+                image: 'https://images.unsplash.com/photo-1565019005963-c70ea970eb24?auto=format&fit=crop&w=600&q=80'
+            },
+            {
+                id: 'c6', category: 'culture', name: '台中州廳', district: '中區',
+                intro: '日治時期落成的新古典主義風格官署建築，宏偉的馬薩式屋頂與紅色拱廊充滿歐式復古感。',
+                tags: ['#歷史古蹟', '#巴洛克風', '#國定古蹟'], featured: false,
+                duration: '1.5 小時', bestTime: '下午 (13:30 - 15:00)',
+                image: 'https://images.unsplash.com/photo-1582555172866-f73bb12a2ab3?auto=format&fit=crop&w=600&q=80'
+            },
+            {
+                id: 'c7', category: 'culture', name: '臺中市役所', district: '中區',
+                intro: '百年歷史的經典純白巴洛克式磚石建築，擁有壯觀希臘式圓頂，現結合古蹟餐廳與藝文沙龍。',
+                tags: ['#百年古蹟', '#白色洋樓', '#老屋咖啡館'], featured: true,
+                duration: '1.5 小時', bestTime: '下午 (14:00 - 15:30)',
+                image: 'https://images.unsplash.com/photo-1555529902-5261145633bf?auto=format&fit=crop&w=600&q=80'
+            },
+            {
+                id: 'c8', category: 'culture', name: '道禾六藝文化館', district: '西區',
+                intro: '日治時期舊刑務所演武場，保留了完好的日式木造建築群。清幽的庭園極適合個人漫步，亦可在日式茶堂內點一壺茶安靜品茗、沈澱心靈。',
+                tags: ['#演武場', '#日式庭園', '#獨旅推薦', '#茶道文化'], featured: true,
+                duration: '1.5 小時', bestTime: '下午 (15:00 - 16:30)',
+                image: 'https://images.unsplash.com/photo-1528164344705-47542687000d?auto=format&fit=crop&w=600&q=80'
+            },
+            {
+                id: 'c9', category: 'culture', name: '聚奎居', district: '烏日區',
+                intro: '隱身在烏日的精緻富商巴洛克洋樓古蹟，氣派的三合院結構配上唯美拱型長廊，是旗袍寫真熱門點。',
+                tags: ['#巴洛克迴廊', '#古物展覽', '#拍照景點'], featured: false,
+                duration: '1.5 小時', bestTime: '下午 (13:00 - 14:30)',
+                image: 'https://images.unsplash.com/photo-1565019005963-c70ea970eb24?auto=format&fit=crop&w=600&q=80'
+            },
+
+            // 美食市集 Food
+            {
+                id: 'f1', category: 'food', name: '逢甲夜市', district: '西屯區',
+                intro: '全台規模最盛大的觀光夜市之一，是許多創意台灣小吃的搖籃與美食天堂。',
+                tags: ['#美食天堂', '#小吃名單', '#宵夜首選'], featured: true,
+                duration: '2 小時', bestTime: '晚上 (18:00 - 20:00)',
+                image: 'https://images.unsplash.com/photo-1555939594-58d7cb561ad1?auto=format&fit=crop&w=600&q=80'
+            },
+            {
+                id: 'f2', category: 'food', name: '第四信用合作社', district: '中區',
+                intro: '宮原眼科姐妹店，由老舊銀行改建，保留金庫大門並販售特製冰淇淋與點心。',
+                tags: ['#古蹟吃冰', '#老屋活化', '#奢華復古'], featured: true,
+                duration: '1.25 小時', bestTime: '下午 (14:30 - 15:45)',
+                image: 'https://images.unsplash.com/photo-1551024601-bec78aea704b?auto=format&fit=crop&w=600&q=80'
+            },
+            {
+                id: 'f3', category: 'food', name: '旱溪夜市', district: '東區',
+                intro: '台中在地人最常逛的排隊夜市，攤位規劃井然有序，重複性極低且有眾多神級小吃。',
+                tags: ['#在地最愛', '#排隊美食', '#週二四五六營業'], featured: false,
+                duration: '2 小時', bestTime: '晚上 (18:30 - 20:30)',
+                image: 'https://images.unsplash.com/photo-1504674900247-0877df9cc836?auto=format&fit=crop&w=600&q=80'
+            },
+            {
+                id: 'f4', category: 'food', name: '台中第二市場', district: '中區',
+                intro: '百年歷史的放射狀紅磚市集，隱藏超人氣滷肉飯、菜頭粿與老牌紅茶等小吃。',
+                tags: ['#百年市場', '#台式早午餐', '#老字號攤商'], featured: false,
+                duration: '1.5 小時', bestTime: '中午 (11:00 - 12:30)',
+                image: 'https://images.unsplash.com/photo-1555396273-367ea4eb4db5?auto=format&fit=crop&w=600&q=80'
+            },
+            {
+                id: 'f5', category: 'food', name: '勤美誠品綠園道', district: '西區',
+                intro: '結合大片市民廣場草皮與萬株植生牆的商場，周邊有豐富文青小店與美味餐廳。',
+                tags: ['#城市野餐', '#風格餐廳', '#假日市集'], featured: false,
+                duration: '2 小時', bestTime: '下午 (15:00 - 17:00)',
+                image: 'https://images.unsplash.com/photo-1554118811-1e0d58224f24?auto=format&fit=crop&w=600&q=80'
+            },
+            {
+                id: 'f6', category: 'food', name: '有純咖啡廳 woosooncoffeeshop', district: '中區',
+                intro: '隱身在綠川東街旁老宅巷弄的復古咖啡廳。店內設有多個插座與安靜的一人桌，是不限時且適合遠距工作與閱讀的舒適空間。',
+                tags: ['#老宅咖啡', '#數位游牧', '#不限時咖啡廳', '#提供插座'], featured: false,
+                duration: '1.5 小時', bestTime: '下午 (14:00 - 15:30)',
+                image: 'https://images.unsplash.com/photo-1501339847302-ac426a4a7cbb?auto=format&fit=crop&w=600&q=80'
+            },
+            {
+                id: 'f7', category: 'food', name: '蟋風咖啡 The Cricket\'s Wind', district: '西區',
+                intro: '隱密而恬靜的植物風老屋咖啡館。店內充滿復古風情與綠意，提供充足插座與舒適的個人座，是不限時的數位游牧與獨旅極佳去處。',
+                tags: ['#植物風老宅', '#數位游牧', '#不限時咖啡廳', '#獨旅推薦'], featured: false,
+                duration: '2 小時', bestTime: '下午 (13:30 - 15:30)',
+                image: 'https://images.unsplash.com/photo-1554118811-1e0d58224f24?auto=format&fit=crop&w=600&q=80'
+            },
+            {
+                id: 'f8', category: 'food', name: '喫茶 Sénmi', district: '中區',
+                intro: '藏身於中山路歷史老街屋五樓的古董日式喫茶店，以其絕美光影、古物收藏與人氣焦糖布丁聞名。',
+                tags: ['#日式喫茶', '#老宅五樓', '#人氣布丁'], featured: true,
+                duration: '1.5 小時', bestTime: '下午 (14:00 - 15:30)',
+                image: 'https://images.unsplash.com/photo-1495474472287-4d71bcdd2085?auto=format&fit=crop&w=600&q=80'
+            },
+            {
+                id: 'f9', category: 'food', name: '巴倫司康 Baron Scones 臺中店', district: '西區',
+                intro: '來自嘉義的知名司康專賣店，台中店座落於民權路幽靜巷弄內，外酥內軟的司康搭配自製鮮奶油抹醬令人驚豔。',
+                tags: ['#司康專賣', '#老宅下午茶', '#人氣甜點'], featured: true,
+                duration: '1.25 小時', bestTime: '下午 (14:30 - 15:45)',
+                image: 'https://images.unsplash.com/photo-1509440159596-0249088772ff?auto=format&fit=crop&w=600&q=80'
+            },
+            {
+                id: 'f10', category: 'food', name: '松日咖啡', district: '北屯區',
+                intro: '松竹捷運站附近的質感咖啡館，空間寬敞明亮。多數座位提供插座，且設有適合專注工作的一人桌，不限制用餐時間。',
+                tags: ['#數位游牧', '#提供插座', '#不限時咖啡廳', '#一人桌友善'], featured: false,
+                duration: '1.5 小時', bestTime: '下午 (14:00 - 15:30)',
+                image: 'https://images.unsplash.com/photo-1442512595331-e89e73853f31?auto=format&fit=crop&w=600&q=80'
+            },
+            {
+                id: 'f11', category: 'food', name: 'Paulie the Rat Cannoli', district: '南區',
+                intro: '專賣義大利西西里傳統甜點 Cannoli (卡諾里卷) 的老宅風格鋪，外皮香脆，現擠水牛奶起司內餡綿密濃郁。',
+                tags: ['#卡諾里卷', '#西西里甜點', '#義式手工'], featured: false,
+                duration: '1 小時', bestTime: '下午 (15:00 - 16:00)',
+                image: 'https://images.unsplash.com/photo-1551024601-bec78aea704b?auto=format&fit=crop&w=600&q=80'
+            },
+            {
+                id: 'f12', category: 'food', name: '法希諾 Fascino', district: '東區',
+                intro: '位於東區建成路上的高質感舒芙蕾名店，現點現烤的法式舒芙蕾厚鬆餅如雲朵般輕盈柔嫩。',
+                tags: ['#舒芙蕾鬆餅', '#法式下午茶', '#精緻甜品'], featured: false,
+                duration: '1.5 小時', bestTime: '下午 (13:30 - 15:00)',
+                image: 'https://images.unsplash.com/photo-1565299624946-b28f40a0ae38?auto=format&fit=crop&w=600&q=80'
+            },
+            {
+                id: 'f13', category: 'food', name: 'Bagel Expresso 貝果咖啡', district: '西屯區',
+                intro: '逢甲公園旁的質感咖啡館，提供每日現烤多種口味的 Q 彈手工貝果、抹醬以及單品手沖咖啡。',
+                tags: ['#手工貝果', '#逢甲早午餐', '#手沖精品'], featured: false,
+                duration: '1.25 小時', bestTime: '上午 (09:30 - 10:45)',
+                image: 'https://images.unsplash.com/photo-1541532713592-79a0317b6b77?auto=format&fit=crop&w=600&q=80'
+            },
+            {
+                id: 'f14', category: 'food', name: '居無定所 Homeless 早午餐 & 酒食', district: '西區',
+                intro: '白天是販售精緻大拼盤早午餐與單品咖啡的文青店，夜間則化身為充滿復古氛圍的深夜食堂酒肆。',
+                tags: ['#老宅餐酒館', '#雙重氛圍', '#日式酒食'], featured: false,
+                duration: '2 小時', bestTime: '晚上 (18:30 - 20:30)',
+                image: 'https://images.unsplash.com/photo-1414235077428-338989a2e8c0?auto=format&fit=crop&w=600&q=80'
+            },
+            {
+                id: 'f15', category: 'food', name: '樹兒早午餐 La Banana', district: '西區',
+                intro: '科博館周邊超人氣老字號早午餐，主打自家發酵烘焙的天然手作小圓麵包與美式蛋捲拼盤。',
+                tags: ['#手作小圓麵包', '#老字號早午餐', '#高性價比'], featured: true,
+                duration: '1.5 小時', bestTime: '上午 (10:00 - 11:30)',
+                image: 'https://images.unsplash.com/photo-1525351484163-7529414344d8?auto=format&fit=crop&w=600&q=80'
+            },
+            {
+                id: 'f16', category: 'food', name: '黝脈咖啡 Yourmind coffee', district: '南區',
+                intro: '由百年復古蔘藥行改建而成的工業風咖啡實驗室，擺滿各式古董儀器與烘豆機，提供充滿儀式感的手沖體驗。',
+                tags: ['#百年中藥行', '#咖啡實驗室', '#古董器具'], featured: true,
+                duration: '1.5 小時', bestTime: '下午 (14:00 - 15:30)',
+                image: 'https://images.unsplash.com/photo-1507133750040-4a8f57021571?auto=format&fit=crop&w=600&q=80'
+            },
+            {
+                id: 'f17', category: 'food', name: '覓靚 mijin', district: '中區',
+                intro: '中區歷史街區極隱密的深夜咖啡廳。氣氛寧靜，提供插座與舒適一人桌，非常適合夜貓子工作、閱讀與享受獨處時光。',
+                tags: ['#深夜咖啡廳', '#數位游牧', '#提供插座', '#獨旅推薦'], featured: false,
+                duration: '1.5 小時', bestTime: '晚上 (20:00 - 21:30)',
+                image: 'https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?auto=format&fit=crop&w=600&q=80'
+            },
+            {
+                id: 'f18', category: 'food', name: '宮原眼科', district: '中區',
+                intro: '早期眼科醫院改造的霍格華茲魔法風伴手禮名店，以巴洛克歷史大廳與配料超澎湃的巨無霸冰淇淋爆紅。',
+                tags: ['#霍格華茲風', '#人氣冰淇淋', '#老屋活化'], featured: true,
+                duration: '1.25 小時', bestTime: '下午 (13:00 - 14:15)',
+                image: 'https://images.unsplash.com/photo-1551024601-bec78aea704b?auto=format&fit=crop&w=600&q=80'
+            },
+            {
+                id: 'f19', category: 'food', name: '一中街商圈', district: '北區',
+                intro: '鄰近多所大學中學的超熱門學生商圈，集結平價時尚服飾、超大雞排、豐仁冰與各式創意夜市小吃。',
+                tags: ['#學生夜市', '#平價服飾', '#夜市小吃'], featured: false,
+                duration: '2 小時', bestTime: '晚上 (17:30 - 19:30)',
+                image: 'https://images.unsplash.com/photo-1555939594-58d7cb561ad1?auto=format&fit=crop&w=600&q=80'
+            },
+            {
+                id: 'f20', category: 'food', name: '忠孝路夜市', district: '南區',
+                intro: '以老字號台灣傳統美食聞名的民有路夜市，排骨飯、烤肉、蚵仔麵線等特色小吃是在地老饕的最愛宵夜場。',
+                tags: ['#傳統美食', '#在地老饕', '#宵夜首選'], featured: false,
+                duration: '1.5 小時', bestTime: '晚上 (18:30 - 20:00)',
+                image: 'https://images.unsplash.com/photo-1504674900247-0877df9cc836?auto=format&fit=crop&w=600&q=80'
+            },
+            {
+                id: 'f21', category: 'food', name: '金典第六市場', district: '西區',
+                intro: '全台首創進駐百貨商場的現代文青風格傳統菜市場，有舒適冷氣且乾淨美觀，販售當季蔬果與特色熱食。',
+                tags: ['#文青市場', '#室內冷氣', '#台灣美食'], featured: false,
+                duration: '1.25 小時', bestTime: '中午 (11:30 - 12:45)',
+                image: 'https://images.unsplash.com/photo-1555396273-367ea4eb4db5?auto=format&fit=crop&w=600&q=80'
+            },
+
+            // 親子休閒 Family
+            {
+                id: 'p1', category: 'family', name: '國立自然科學博物館', district: '北區',
+                intro: '擁有專屬機械巨型恐龍、立體劇場以及科學與自然奧秘的互動式展間，寓教於樂。',
+                tags: ['#恐龍迷必去', '#室內景點', '#科學探索'], featured: true,
+                duration: '3 小時', bestTime: '上午 (09:00 - 12:00)',
+                image: 'https://images.unsplash.com/photo-1566127444979-b3d2b654e3d7?auto=format&fit=crop&w=600&q=80'
+            },
+            {
+                id: 'p2', category: 'family', name: '秋紅谷景觀生態公園', district: '西屯區',
+                intro: '城市中獨特的下凹式生態公園，美麗湖泊配上景觀木棧道，適合親子散步與餵魚。',
+                tags: ['#城市綠洲', '#散步休憩', '#親子餵魚'], featured: false,
+                duration: '1 小時', bestTime: '晚上 (18:30 - 19:30)',
+                image: 'https://images.unsplash.com/photo-1519331379826-f10be5486c6f?auto=format&fit=crop&w=600&q=80'
+            },
+            {
+                id: 'p3', category: 'family', name: '麗寶樂園渡假區', district: '后里區',
+                intro: '全台最大複合式渡假區，結合探索世界、馬拉灣水陸樂園、麗寶 Outlet 與巨大摩天輪。',
+                tags: ['#主題樂園', '#購物血拼', '#親子放電'], featured: true,
+                duration: '4 小時', bestTime: '上午 (10:00 - 14:00)',
+                image: 'https://images.unsplash.com/photo-1513002741517-fdb9e2a85e49?auto=format&fit=crop&w=600&q=80'
+            },
+            {
+                id: 'p4', category: 'family', name: '東豐自行車綠廊', district: '豐原區',
+                intro: '廢棄舊鐵道改建的封閉式自行車專用道，平緩好騎且綠樹成蔭，極適合親子一同騎單車。',
+                tags: ['#鐵馬綠廊', '#戶外休閒', '#親子單車'], featured: false,
+                duration: '2.5 小時', bestTime: '下午 (14:30 - 17:00)',
+                image: 'https://images.unsplash.com/photo-1471506480208-91b3a4cc78be?auto=format&fit=crop&w=600&q=80'
+            },
+            {
+                id: 'p5', category: 'family', name: '木匠兄妹木工房', district: '后里區',
+                intro: '傳統木工廠轉型為文創體驗館，提供多種趣味木作手工 DIY 體驗課程，雨天備案首選。',
+                tags: ['#木作DIY', '#創意體驗', '#室內手作'], featured: false,
+                duration: '2 小時', bestTime: '下午 (13:30 - 15:30)',
+                image: 'https://images.unsplash.com/photo-1536640712-4d4c36ff0e4e?auto=format&fit=crop&w=600&q=80'
+            },
+            {
+                id: 'p6', category: 'family', name: '后豐鐵馬道', district: '后里區',
+                intro: '沿廢舊鐵道興建，騎乘自行車穿梭於復古幽靜的「九號隧道」與氣勢磅礴的花梁鋼橋，飽覽溪谷風光。',
+                tags: ['#鋼橋隧道', '#親子單車', '#戶外鐵馬'], featured: true,
+                duration: '2.5 小時', bestTime: '下午 (14:30 - 17:00)',
+                image: 'https://images.unsplash.com/photo-1471506480208-91b3a4cc78be?auto=format&fit=crop&w=600&q=80'
+            },
+            {
+                id: 'p7', category: 'family', name: '寶熊漁樂碼頭', district: '潭子區',
+                intro: '全球首創釣魚主題觀光工廠，擁有巨無霸旋轉釣魚機、虛擬釣魚模擬器與海洋環境教育館。',
+                tags: ['#釣魚工廠', '#巨型釣魚機', '#互動體驗'], featured: false,
+                duration: '2 小時', bestTime: '上午 (10:00 - 12:00)',
+                image: 'https://images.unsplash.com/photo-1536640712-4d4c36ff0e4e?auto=format&fit=crop&w=600&q=80'
+            },
+            {
+                id: 'p8', category: 'family', name: '台中幻覺博物館', district: '西區',
+                intro: '利用光影鏡面與科學原理創造極度視覺錯錯的展館，提供充滿趣味的搞怪拍照與邏輯解謎遊戲。',
+                tags: ['#視覺錯錯', '#搞怪拍照', '#腦力解謎'], featured: true,
+                duration: '1.5 小時', bestTime: '下午 (13:30 - 15:00)',
+                image: 'https://images.unsplash.com/photo-1566127444979-b3d2b654e3d7?auto=format&fit=crop&w=600&q=80'
+            },
+            {
+                id: 'p9', category: 'family', name: '鞋寶玩創館', district: '西屯區',
+                intro: '展示台灣製鞋輝煌歷史的觀光工廠，擁有大草皮與吸睛巨型紅高跟鞋地標，並提供鞋款蝶古巴特 DIY。',
+                tags: ['#手工鞋DIY', '#巨型高跟鞋', '#觀光工廠'], featured: false,
+                duration: '2 小時', bestTime: '上午 (10:30 - 12:30)',
+                image: 'https://images.unsplash.com/photo-1566127444979-b3d2b654e3d7?auto=format&fit=crop&w=600&q=80'
+            }
+        ];
+
+        // 2. 標籤定義
+        const categories = [
+            { id: 'all', label: '全部景點', icon: 'fa-solid fa-list' },
+            { id: 'nature', label: '自然風景 Nature', icon: 'fa-solid fa-mountain' },
+            { id: 'culture', label: '文化藝術 Culture', icon: 'fa-solid fa-landmark' },
+            { id: 'food', label: '美食市集 Food', icon: 'fa-solid fa-utensils' },
+            { id: 'family', label: '親子休閒 Family', icon: 'fa-solid fa-child-reaching' },
+            { id: 'nomad', label: '游牧獨旅 Nomad', icon: 'fa-solid fa-laptop' }
+        ];
+
+        // 3. 全域狀態變數
+        let currentCategory = 'all';
+        let collectedSpots = []; // 收藏清單
+        let isLoggedIn = false;
+        let currentUser = null;
+
+        // 評論系統全域狀態與預設資料庫
+        let currentRatingSelection = 5;
+        let currentSpotIdForReview = null;
+        let userReviews = {};
+        let spotAnalytics = {}; // 追蹤景點點擊與收藏數據
+
+        const defaultReviews = {
+            'c1': [
+                { author: '小李 (Nomad)', rating: 5, content: '大推三樓的圖書室！有舒適的沙發和個人桌，每個座位都有插座，冷氣超涼，非常適合帶筆電工作。', date: '2026-06-08' },
+                { author: 'ArtLover', rating: 4, content: '戶外的雕塑公園很大很美，下午來走走非常安靜，展覽也非常豐富。', date: '2026-06-03' }
+            ],
+            'c3': [
+                { author: 'Alice (獨旅者)', rating: 5, content: '歌劇院的設計太驚人了，五樓的文創書店有安靜的閱讀角，點一杯黑咖啡可以悠閒看書一整個下午。', date: '2026-06-07' }
+            ],
+            'c8': [
+                { author: '靜心旅人', rating: 5, content: '非常寧靜的日式古蹟，在茶堂裡點一壺烏龍茶配茶點，看著庭園發呆真的很舒壓。', date: '2026-06-09' }
+            ],
+            'f6': [
+                { author: 'Kenji', rating: 5, content: '這是我在台中最喜歡的不限時老宅咖啡！插座充足，老闆播的爵士樂超讚，肉桂捲是一定要點的！', date: '2026-06-05' },
+                { author: '甜點控', rating: 4, content: '焦糖布丁極度綿密，手沖品質很好，位置不多，建議一開門就來。', date: '2026-06-02' }
+            ],
+            'f7': [
+                { author: '遊牧青鳥', rating: 5, content: '植物造景讓人非常放鬆，座位有大有小，桌子高度很適合打字。提供插座且不限時，簡直是游牧天堂。', date: '2026-06-09' }
+            ],
+            'f10': [
+                { author: '遠距工作者', rating: 4, content: '採光超好、空間寬敞沒有壓迫感，一人桌設有充足插座，點杯拿鐵就可以工作很久。', date: '2026-06-07' }
+            ],
+            'f17': [
+                { author: '夜貓子 (Solo)', rating: 5, content: '台中少有的深夜高質感老屋咖啡。晚上九點後去非常安靜，每個人都在專心做事，極力推薦！', date: '2026-06-06' }
+            ]
+        };
+
+        // 初始化
+        document.addEventListener('DOMContentLoaded', async () => {
+            checkLoginState();
+            await loadSpotsFromDatabase();
+            renderTabs();
+            renderSpots();
+            updateFavoritesCounter();
+        });
+
+        async function loadSpotsFromDatabase() {
+            try {
+                const response = await fetch('api.php');
+                const result = await response.json();
+                if (result.status === 'success' && result.data && result.data.length > 0) {
+                    spotsData = result.data;
+                    console.log('📊 成功從資料庫載入 ' + spotsData.length + ' 個景點！');
+                } else {
+                    throw new Error(result.message || '資料庫無數據');
+                }
+            } catch (error) {
+                console.warn('⚠️ 無法連接資料庫，已自動切換至展示模式（本地快取）。原因: ', error.message);
+                showToast('💡 無法連接資料庫，已自動切換至展示模式（本地快取）。');
+            }
+        }
+
+        // ==================== 登入系統邏輯 ====================
+        function checkLoginState() {
+            const loggedInVal = localStorage.getItem('userLoggedIn');
+            const userNameVal = localStorage.getItem('userName');
+            const storedFavs = localStorage.getItem('collectedSpots');
+
+            // 讀取本地評論庫與追蹤數據
+            userReviews = JSON.parse(localStorage.getItem('userReviews') || '{}');
+            spotAnalytics = JSON.parse(localStorage.getItem('spotAnalytics') || '{}');
+
+            if (loggedInVal === 'true') {
+                isLoggedIn = true;
+                currentUser = userNameVal || '台中旅人';
+                document.getElementById('login-screen').classList.add('hidden');
+                
+                // 顯示導覽列登入資訊
+                document.getElementById('nav-login-btn').classList.add('hidden');
+                document.getElementById('nav-user-info').classList.remove('hidden');
+                document.getElementById('nav-user-info').classList.add('flex');
+                document.getElementById('nav-user-name').innerText = currentUser;
+
+                // 判斷是否為管理員
+                if (currentUser === '系統管理員') {
+                    document.getElementById('nav-admin-btn').classList.remove('hidden');
+                } else {
+                    document.getElementById('nav-admin-btn').classList.add('hidden');
+                }
+
+                // 恢復收藏
+                if (storedFavs) {
+                    collectedSpots = JSON.parse(storedFavs);
+                }
+            } else {
+                isLoggedIn = false;
+                currentUser = null;
+                document.getElementById('login-screen').classList.remove('hidden');
+                document.getElementById('nav-login-btn').classList.remove('hidden');
+                document.getElementById('nav-user-info').classList.add('hidden');
+                document.getElementById('nav-user-info').classList.remove('flex');
+                document.getElementById('nav-admin-btn').classList.add('hidden');
+                collectedSpots = [];
+            }
+        }
+
+        // 密碼眼睛切換
+        function togglePasswordVisibility() {
+            const pwdInput = document.getElementById('login-password');
+            const pwdIcon = document.getElementById('password-toggle-icon');
+            if (pwdInput.type === 'password') {
+                pwdInput.type = 'text';
+                pwdIcon.classList.remove('fa-eye');
+                pwdIcon.classList.add('fa-eye-slash');
+            } else {
+                pwdInput.type = 'password';
+                pwdIcon.classList.remove('fa-eye-slash');
+                pwdIcon.classList.add('fa-eye');
+            }
+        }
+
+        // 處理正式登入
+        function handleLogin(event) {
+            event.preventDefault();
+            const user = document.getElementById('login-username').value.trim();
+            const pass = document.getElementById('login-password').value.trim();
+            const errDiv = document.getElementById('login-error');
+
+            if (user.toLowerCase() === 'admin' && pass === '123456') {
+                errDiv.classList.add('hidden');
+                localStorage.setItem('userLoggedIn', 'true');
+                localStorage.setItem('userName', '系統管理員');
+                showToast('🔑 登入成功！歡迎回來，系統管理員！');
+                checkLoginState();
+                renderSpots();
+            } else {
+                errDiv.classList.remove('hidden');
+            }
+        }
+
+        // 處理快速登入
+        function handleQuickLogin() {
+            localStorage.setItem('userLoggedIn', 'true');
+            localStorage.setItem('userName', '台中特派員');
+            showToast('⚡ 快速登入成功！開啟您的規劃旅程。');
+            checkLoginState();
+            renderSpots();
+        }
+
+        // 處理訪客模式
+        function handleGuestMode() {
+            document.getElementById('login-screen').classList.add('hidden');
+            showToast('👀 訪客模式：您可瀏覽景點，如要收藏或規劃請點擊登入。');
+        }
+
+        // 顯示登入畫面
+        function showLoginScreen() {
+            document.getElementById('login-screen').classList.remove('hidden');
+        }
+
+        // 處理登出
+        function handleLogout() {
+            localStorage.removeItem('userLoggedIn');
+            localStorage.removeItem('userName');
+            localStorage.removeItem('collectedSpots');
+            isLoggedIn = false;
+            currentUser = null;
+            collectedSpots = [];
+            
+            // 隱藏所有行程區與後台並導回首頁探索
+            document.getElementById('itinerary-section').classList.add('hidden');
+            document.getElementById('admin-dashboard-view').classList.add('hidden');
+            showExplorePage();
+            
+            showToast('🚪 已安全登出。');
+            checkLoginState();
+            renderSpots();
+            updateFavoritesCounter();
+        }
+
+        // ==================== 頁面路由與視圖切換 ====================
+        function showExplorePage() {
+            // 顯示 Hero 區與探索頁面內容
+            document.getElementById('hero-header').classList.remove('hidden');
+            document.getElementById('explore-view').classList.remove('hidden');
+            // 隱藏收藏與後台頁面內容
+            document.getElementById('favorites-view').classList.add('hidden');
+            document.getElementById('admin-dashboard-view').classList.add('hidden');
+            // 滾動回頂部
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+            renderSpots();
+
+            // GA4 虛擬頁面瀏覽追蹤
+            if (typeof gtag === 'function') {
+                gtag('event', 'page_view', {
+                    page_title: '探索台中首頁',
+                    page_path: '/explore'
+                });
+            }
+        }
+
+        function showFavoritesPage() {
+            if (!isLoggedIn) {
+                showToast('⚠️ 請先登入會員以查看您的收藏！');
+                showLoginScreen();
+                return;
+            }
+
+            // 隱藏 Hero 區與探索區
+            document.getElementById('hero-header').classList.add('hidden');
+            document.getElementById('explore-view').classList.add('hidden');
+            document.getElementById('admin-dashboard-view').classList.add('hidden');
+            // 顯示收藏區
+            const favView = document.getElementById('favorites-view');
+            favView.classList.remove('hidden');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+
+            // 渲染我的收藏列表與時間軸
+            renderFavoritesGrid();
+
+            // GA4 虛擬頁面瀏覽追蹤
+            if (typeof gtag === 'function') {
+                gtag('event', 'page_view', {
+                    page_title: '我的收藏行程',
+                    page_path: '/favorites'
+                });
+            }
+        }
+
+        // 渲染收藏頁面的景點列表
+        function renderFavoritesGrid() {
+            const container = document.getElementById('favorites-grid');
+            const emptyDiv = document.getElementById('favorites-empty');
+            const itinerarySec = document.getElementById('itinerary-section');
+
+            if (collectedSpots.length === 0) {
+                container.innerHTML = '';
+                emptyDiv.classList.remove('hidden');
+                container.classList.add('hidden');
+                itinerarySec.classList.add('hidden');
+                return;
+            }
+
+            emptyDiv.classList.add('hidden');
+            container.classList.remove('hidden');
+
+            // 獲得收藏的景點資料
+            const favSpots = collectedSpots.map(id => spotsData.find(s => s.id === id)).filter(Boolean);
+
+            container.innerHTML = favSpots.map((spot, index) => {
+                const animationDelay = index * 0.04;
+                return `
+                    <article class="bg-white rounded-2xl shadow-sm hover:shadow-xl transition-all duration-300 overflow-hidden border border-slate-100 fade-in flex flex-col group relative" style="animation-delay: ${animationDelay}s">
+                        <!-- 圖片與取消收藏按鈕 -->
+                        <div class="relative h-48 overflow-hidden bg-slate-100">
+                            <img src="${spot.image}" alt="${spot.name}" loading="lazy" 
+                                class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700 ease-in-out">
+                            
+                            <!-- 取消收藏按鈕 -->
+                            <button onclick="toggleCollect(event, '${spot.id}')" 
+                                    title="取消收藏"
+                                    class="absolute top-3 right-3 w-9 h-9 rounded-full bg-white/95 backdrop-blur-sm shadow-md hover:scale-110 active:scale-95 flex items-center justify-center transition-all z-20">
+                                <i class="fa-solid text-tc-rose fa-heart text-base"></i>
+                            </button>
+                            
+                            <!-- 區域標籤 -->
+                            <div class="absolute bottom-3 right-3 bg-slate-900/75 backdrop-blur-sm text-white text-[11px] font-medium px-2.5 py-1 rounded-lg shadow-sm flex items-center gap-1 z-10">
+                                <i class="fa-solid fa-location-dot text-tc-blue"></i>
+                                ${spot.district}
+                            </div>
+                        </div>
+
+                        <!-- 內容說明區 -->
+                        <div class="p-4 flex flex-col flex-grow">
+                            <h3 class="text-lg font-bold text-slate-900 mb-1 group-hover:text-tc-blue transition-colors line-clamp-1">${spot.name}</h3>
+                            <p class="text-slate-500 text-xs mb-3 flex-grow line-clamp-2 leading-relaxed">${spot.intro}</p>
+                            
+                            <!-- 特色標籤 -->
+                            <div class="flex flex-wrap gap-1.5 mb-4">
+                                ${spot.tags.map(tag => `
+                                    <span class="bg-slate-100 text-slate-600 text-[10px] font-medium px-2 py-0.5 rounded">
+                                        ${tag}
+                                    </span>
+                                `).join('')}
+                            </div>
+
+                            <!-- 按鈕 -->
+                            <button onclick="openDetailModal('${spot.id}')"
+                                    class="mt-auto w-full bg-slate-100 hover:bg-tc-blue hover:text-white text-slate-700 rounded-xl py-2 flex items-center justify-center gap-1 text-xs font-bold transition-all active:scale-[0.98]">
+                                <i class="fa-regular fa-folder-open"></i> 詳細景點資訊
+                            </button>
+                        </div>
+                    </article>
+                `;
+            }).join('');
+
+            // 如果剛好 3 個收藏，顯示一日遊時間軸，否則隱藏
+            if (collectedSpots.length === 3) {
+                itinerarySec.classList.remove('hidden');
+                renderItineraryTimeline();
+            } else {
+                itinerarySec.classList.add('hidden');
+            }
+        }
+
+
+        // ==================== 列表與篩選邏輯 ====================
+        function renderTabs() {
+            const container = document.getElementById('tabs-container');
+            container.innerHTML = categories.map(cat => `
+                <li class="snap-start">
+                    <button onclick="setCategory('${cat.id}')" 
+                        class="flex items-center gap-2 px-5 py-2.5 rounded-full text-xs sm:text-sm font-bold whitespace-nowrap transition-all duration-300 border 
+                        ${currentCategory === cat.id 
+                            ? 'bg-tc-blue text-white border-tc-blue shadow-md' 
+                            : 'bg-white text-slate-600 border-slate-200 hover:border-tc-blue hover:text-tc-blue hover:bg-sky-50'}">
+                        <i class="${cat.icon}"></i>
+                        ${cat.label}
+                    </button>
+                </li>
+            `).join('');
+        }
+
+        function setCategory(id) {
+            currentCategory = id;
+            renderTabs();
+            renderSpots();
+        }
+
+        function handleFilterChange() {
+            renderSpots();
+        }
+
+        function renderSpots() {
+            const container = document.getElementById('spots-grid');
+            const noResults = document.getElementById('no-results');
+            
+            const searchQuery = document.getElementById('search-input').value.trim().toLowerCase();
+            const selectedDistrict = document.getElementById('district-select').value;
+
+            // 多重過濾
+            const filteredSpots = spotsData.filter(spot => {
+                // 1. 分類過濾 (如果是游牧獨旅專區，則特別過濾標籤)
+                const matchesCategory = (currentCategory === 'all' 
+                    ? true 
+                    : (currentCategory === 'nomad'
+                        ? (spot.tags.includes('#數位游牧') || spot.tags.includes('#獨旅') || spot.tags.includes('#獨旅推薦'))
+                        : spot.category === currentCategory
+                      )
+                );
+                // 2. 行政區過濾
+                const matchesDistrict = (selectedDistrict === 'all' || spot.district === selectedDistrict);
+                // 3. 搜尋關鍵字過濾 (名稱, 標籤)
+                const matchesSearch = (!searchQuery || 
+                    spot.name.toLowerCase().includes(searchQuery) || 
+                    spot.intro.toLowerCase().includes(searchQuery) ||
+                    spot.tags.some(tag => tag.toLowerCase().includes(searchQuery))
+                );
+                
+                return matchesCategory && matchesDistrict && matchesSearch;
+            });
+
+            if (filteredSpots.length === 0) {
+                container.innerHTML = '';
+                noResults.classList.remove('hidden');
+                return;
+            } else {
+                noResults.classList.add('hidden');
+            }
+
+            // 生成卡片
+            container.innerHTML = filteredSpots.map((spot, index) => {
+                const isCollected = collectedSpots.includes(spot.id);
+                const animationDelay = index * 0.04;
+                
+                return `
+                    <article class="bg-white rounded-2xl shadow-sm hover:shadow-xl transition-all duration-300 overflow-hidden border border-slate-100 fade-in flex flex-col group relative" style="animation-delay: ${animationDelay}s">
+                        
+                        <!-- 圖片與收藏按鈕 -->
+                        <div class="relative h-48 overflow-hidden bg-slate-100">
+                            <img src="${spot.image}" alt="${spot.name}" loading="lazy" 
+                                class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700 ease-in-out">
+                            
+                            <!-- 收藏愛心 -->
+                            <button onclick="toggleCollect(event, '${spot.id}')" 
+                                    title="${isCollected ? '取消收藏' : '加入收藏'}"
+                                    class="absolute top-3 right-3 w-9 h-9 rounded-full bg-white/95 backdrop-blur-sm shadow-md hover:scale-110 active:scale-95 flex items-center justify-center transition-all z-20">
+                                <i class="${isCollected ? 'fa-solid text-tc-rose' : 'fa-regular text-slate-400'} fa-heart text-base"></i>
+                            </button>
+
+                            <!-- 本週精選 Badge -->
+                            ${spot.featured ? `
+                            <div class="absolute top-3 left-3 bg-tc-orange text-white text-[10px] font-bold px-2.5 py-1.5 rounded-xl shadow-md flex items-center gap-1 z-10">
+                                <i class="fa-solid fa-star"></i> 精選
+                            </div>` : ''}
+                            
+                            <!-- 區域標籤 -->
+                            <div class="absolute bottom-3 right-3 bg-slate-900/75 backdrop-blur-sm text-white text-[11px] font-medium px-2.5 py-1 rounded-lg shadow-sm flex items-center gap-1 z-10">
+                                <i class="fa-solid fa-location-dot text-tc-blue"></i>
+                                ${spot.district}
+                            </div>
+                        </div>
+
+                        <!-- 內容說明區 -->
+                        <div class="p-4 flex flex-col flex-grow">
+                            <h3 class="text-lg font-bold text-slate-900 mb-1 group-hover:text-tc-blue transition-colors line-clamp-1">${spot.name}</h3>
+                            <p class="text-slate-500 text-xs mb-3 flex-grow line-clamp-2 leading-relaxed">${spot.intro}</p>
+                            
+                            <!-- 特色標籤 -->
+                            <div class="flex flex-wrap gap-1.5 mb-4">
+                                ${spot.tags.map(tag => `
+                                    <span class="bg-slate-100 text-slate-600 text-[10px] font-medium px-2 py-0.5 rounded">
+                                        ${tag}
+                                    </span>
+                                `).join('')}
+                            </div>
+
+                            <!-- 按鈕 -->
+                            <button onclick="openDetailModal('${spot.id}')"
+                                    class="mt-auto w-full bg-slate-100 hover:bg-tc-blue hover:text-white text-slate-700 rounded-xl py-2 flex items-center justify-center gap-1 text-xs font-bold transition-all active:scale-[0.98]">
+                                <i class="fa-regular fa-folder-open"></i> 詳細景點資訊
+                            </button>
+                        </div>
+                    </article>
+                `;
+            }).join('');
+        }
+
+        // ==================== 收藏系統與規劃觸發 ====================
+        function toggleCollect(event, spotId) {
+            if (event) event.stopPropagation(); // 阻止氣泡傳播避免觸發卡片點擊
+
+            if (!isLoggedIn) {
+                showToast('⚠️ 請先登入會員以啟用景點收藏功能。');
+                showLoginScreen();
+                return;
+            }
+
+            const index = collectedSpots.indexOf(spotId);
+            const spotName = spotsData.find(s => s.id === spotId)?.name || '該景點';
+
+            if (index > -1) {
+                // 取消收藏
+                collectedSpots.splice(index, 1);
+                showToast(`💔 已移除收藏：${spotName}`);
+                // 如果已經顯示了一日遊區塊，但此時收藏不再是 3 個，將其隱藏
+                if (collectedSpots.length !== 3) {
+                    document.getElementById('itinerary-section').classList.add('hidden');
+                }
+                // 行為追蹤 (取消收藏)
+                trackSpotAction(spotId, 'uncollect');
+            } else {
+                // 新增收藏 (一日遊設計限制，若超過 3 個在此提示)
+                if (collectedSpots.length >= 3) {
+                    showToast('💡 為了呈現最佳一日遊體驗，目前建議先收藏 3 個景點。你可以清空舊行程後重新選擇！');
+                    return;
+                }
+                collectedSpots.push(spotId);
+                showToast(`💖 已成功收藏：${spotName}`);
+                
+                // 行為追蹤 (收藏景點)
+                trackSpotAction(spotId, 'collect');
+            }
+
+            // 同步本地快取
+            localStorage.setItem('collectedSpots', JSON.stringify(collectedSpots));
+            updateFavoritesCounter();
+            renderSpots();
+
+            // 若目前在收藏頁面，即時更新我的收藏網格
+            if (!document.getElementById('favorites-view').classList.contains('hidden')) {
+                renderFavoritesGrid();
+            }
+
+            // 觸發一日遊行程提問彈窗
+            if (collectedSpots.length === 3) {
+                showPromptModal();
+            }
+        }
+
+        function updateFavoritesCounter() {
+            document.getElementById('favorites-count').innerText = collectedSpots.length;
+        }
+
+        // ==================== 規劃一日遊提示與渲染邏輯 ====================
+        function showPromptModal() {
+            document.getElementById('prompt-modal').classList.remove('hidden');
+            document.getElementById('prompt-modal').classList.add('flex');
+        }
+
+        function closePromptModal() {
+            document.getElementById('prompt-modal').classList.remove('flex');
+            document.getElementById('prompt-modal').classList.add('hidden');
+        }
+
+        function confirmPlanItinerary() {
+            closePromptModal();
+            showFavoritesPage(); // 先跳轉到收藏頁面渲染
+            
+            // 秀出行程規劃區，並平滑滾動到它
+            const section = document.getElementById('itinerary-section');
+            setTimeout(() => {
+                section.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }, 300);
+            
+            showToast('📅 一日遊行程已為您規劃完畢，請往下瀏覽！');
+        }
+
+        // 核心：一日遊規劃排程
+        function renderItineraryTimeline() {
+            const timeline = document.getElementById('timeline-container');
+            if (collectedSpots.length !== 3) return;
+
+            // 獲取收藏的 3 個景點資料
+            const selectedSpots = collectedSpots.map(id => spotsData.find(s => s.id === id)).filter(Boolean);
+            if (selectedSpots.length < 3) return;
+
+            // 動態生成 Google Maps 3 個景點的合一路線連結 (設定首站、中繼站、終點站)
+            const origin = encodeURIComponent(`${selectedSpots[0].name} 台中`);
+            const waypoint = encodeURIComponent(`${selectedSpots[1].name} 台中`);
+            const destination = encodeURIComponent(`${selectedSpots[2].name} 台中`);
+            const routeUrl = `https://www.google.com/maps/dir/?api=1&origin=${origin}&destination=${destination}&waypoints=${waypoint}`;
+            
+            // 更新地圖路線按鈕的連結
+            const routeBtn = document.getElementById('btn-google-maps-route');
+            if (routeBtn) {
+                routeBtn.href = routeUrl;
+            }
+
+            // 自動排定時間順序 (早上 9:30、中午 12:30、下午 15:30)
+            const schedule = [
+                { time: '09:00', label: '出發準備', icon: 'fa-car', desc: '從住宿處或台中火車站/高鐵站出發，建議搭乘大眾運輸或開車前往首站。' },
+                { 
+                    time: '09:30 - 11:30', 
+                    label: `第一站：${selectedSpots[0].name}`, 
+                    icon: 'fa-map-pin', 
+                    spot: selectedSpots[0],
+                    desc: `抵達 ${selectedSpots[0].name} (${selectedSpots[0].district})。建議在此停留 ${selectedSpots[0].duration}，好好享受當地的美景與拍照。`
+                },
+                { time: '11:30 - 12:00', label: '車程接駁', icon: 'fa-route', desc: '往下一站前進，途中可欣賞台中市區風光，開車/乘車約 20-30 分鐘。' },
+                { 
+                    time: '12:00 - 14:30', 
+                    label: `第二站：${selectedSpots[1].name} (含午餐推薦)`, 
+                    icon: 'fa-utensils', 
+                    spot: selectedSpots[1],
+                    desc: `中午造訪 ${selectedSpots[1].name}。特別推薦在此處享用在地美食與稍作休息，預留午餐與散步時間，預計停留約 2 小時。`
+                },
+                { time: '14:30 - 15:00', label: '車程接駁', icon: 'fa-route', desc: '移動至第三個景點，可於車上稍微小憩充電。' },
+                { 
+                    time: '15:00 - 17:00', 
+                    label: `第三站：${selectedSpots[2].name}`, 
+                    icon: 'fa-camera', 
+                    spot: selectedSpots[2],
+                    desc: `傍晚造訪 ${selectedSpots[2].name}。這是行程壓軸，在此享受台中的日落餘暉或舒適的休閒步調，為一日遊畫下完美句點。`
+                },
+                { time: '17:30', label: '行程結束 & 返家', icon: 'fa-house', desc: '享用晚餐後準備返程，收穫滿滿的回憶！期待下次再一同探索台中。' }
+            ];
+
+            timeline.innerHTML = schedule.map(item => {
+                // 如果是景點，顯示更豐富的景點卡片樣式
+                if (item.spot) {
+                    return `
+                        <div class="relative mb-6">
+                            <!-- 時間軸小圖示 -->
+                            <span class="absolute -left-[41px] sm:-left-[45px] top-1 flex items-center justify-center w-8 h-8 rounded-full bg-tc-blue text-white shadow text-xs">
+                                <i class="${item.icon}"></i>
+                            </span>
+                            
+                            <!-- 卡片內容 -->
+                            <div class="bg-slate-50 border border-slate-200/60 rounded-2xl p-4 sm:p-5 hover:bg-white transition-all shadow-sm">
+                                <div class="flex items-center justify-between gap-2 flex-wrap mb-2">
+                                    <span class="bg-tc-blue/10 text-tc-blue text-[11px] font-bold px-2 py-0.5 rounded-full">
+                                        <i class="fa-regular fa-clock mr-1"></i>${item.time}
+                                    </span>
+                                    <span class="text-xs text-slate-500 font-medium">
+                                        <i class="fa-solid fa-location-dot text-slate-400 mr-1"></i>${item.spot.district}
+                                    </span>
+                                </div>
+                                <h4 class="text-base sm:text-lg font-bold text-slate-900">${item.spot.name}</h4>
+                                <p class="text-xs sm:text-sm text-slate-500 mt-2 leading-relaxed">${item.desc}</p>
+                                
+                                <div class="mt-4 flex items-center gap-1.5 flex-wrap">
+                                    <span class="text-[11px] text-tc-orange bg-tc-orange/5 border border-tc-orange/10 px-2 py-0.5 rounded-md">
+                                        ⏱️ 建議：${item.spot.duration}
+                                    </span>
+                                    <span class="text-[11px] text-slate-600 bg-slate-100 px-2 py-0.5 rounded-md">
+                                        ☀️ 最佳時段：${item.spot.bestTime}
+                                    </span>
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                } else {
+                    // 一般車程或出發點
+                    return `
+                        <div class="relative">
+                            <span class="absolute -left-[41px] sm:-left-[45px] top-0.5 flex items-center justify-center w-8 h-8 rounded-full bg-slate-200 text-slate-600 border border-white text-xs">
+                                <i class="${item.icon}"></i>
+                            </span>
+                            <div class="pl-2">
+                                <div class="flex items-center gap-2">
+                                    <span class="text-xs font-bold text-slate-400">${item.time}</span>
+                                    <h5 class="text-xs sm:text-sm font-extrabold text-slate-700">${item.label}</h5>
+                                </div>
+                                <p class="text-[11px] sm:text-xs text-slate-400 mt-1 leading-relaxed">${item.desc}</p>
+                            </div>
+                        </div>
+                    `;
+                }
+            }).join('');
+        }
+
+        // 複製一日遊文字行程
+        function copyItineraryText() {
+            if (collectedSpots.length !== 3) return;
+            const selectedSpots = collectedSpots.map(id => spotsData.find(s => s.id === id)).filter(Boolean);
+            if (selectedSpots.length < 3) return;
+
+            const text = `🗺️ 【探索台中 - 專屬一日遊行程規劃】
+-----------------------------------
+🚗 09:00 - 出發前往首站
+
+📍 09:30 - 11:30 | 第一站：${selectedSpots[0].name} (${selectedSpots[0].district})
+   • 建議停留：${selectedSpots[0].duration}
+   • 景點大意：${selectedSpots[0].intro}
+
+🚗 11:30 - 12:00 | 交通車程前往下一站
+
+🍽️ 12:00 - 14:30 | 第二站：${selectedSpots[1].name} (含午餐推薦)
+   • 建議停留：${selectedSpots[1].duration}
+   • 景點大意：${selectedSpots[1].intro}
+
+🚗 14:30 - 15:00 | 交通車程前往下一站
+
+📍 15:00 - 17:00 | 第三站：${selectedSpots[2].name} (${selectedSpots[2].district})
+   • 建議停留：${selectedSpots[2].duration}
+   • 景點大意：${selectedSpots[2].intro}
+
+🏡 17:30 - 行程結束，滿載而歸！
+-----------------------------------
+✨ 規劃工具：探索台中 Discover Taichung Planner`;
+
+            navigator.clipboard.writeText(text).then(() => {
+                showToast('📋 行程表已複製至剪貼簿！可直接貼在 LINE 分享給好友。');
+                
+                // GA4 自訂事件追蹤
+                if (typeof gtag === 'function') {
+                    gtag('event', 'share_itinerary_text');
+                }
+            }).catch(err => {
+                showToast('❌ 複製失敗，請手動選取文字複製。');
+            });
+        }
+
+        // 追蹤地圖導航點擊
+        function trackRouteClick() {
+            if (typeof gtag === 'function') {
+                gtag('event', 'click_navigation_route');
+            }
+        }
+
+        // 清空所有收藏
+        function clearFavorites() {
+            collectedSpots = [];
+            localStorage.removeItem('collectedSpots');
+            document.getElementById('itinerary-section').classList.add('hidden');
+            updateFavoritesCounter();
+            renderSpots();
+            
+            // 若在收藏頁面，即時更新顯示空狀態
+            if (!document.getElementById('favorites-view').classList.contains('hidden')) {
+                renderFavoritesGrid();
+            }
+            
+            showToast('🗑️ 行程已清空，您可以重新選擇收藏！');
+        }
+
+        // ==================== 景點詳細彈窗邏輯 ====================
+        function openDetailModal(spotId) {
+            const spot = spotsData.find(s => s.id === spotId);
+            if (!spot) return;
+
+            currentSpotIdForReview = spotId; // 記錄當前彈窗景點 ID
+            toggleReviewForm(false); // 預設關閉評論填寫表單
+
+            // 行為追蹤 (詳細資料點擊)
+            trackSpotAction(spotId, 'click');
+
+            const isCollected = collectedSpots.includes(spot.id);
+
+            // 填寫 Modal 欄位
+            document.getElementById('modal-image').src = spot.image;
+            document.getElementById('modal-image').alt = spot.name;
+            document.getElementById('modal-name').innerText = spot.name;
+            document.getElementById('modal-district').innerText = spot.district;
+            document.getElementById('modal-duration').innerText = spot.duration;
+            document.getElementById('modal-best-time').innerText = spot.bestTime;
+            document.getElementById('modal-intro').innerText = spot.intro;
+
+            // 標籤
+            const tagsContainer = document.getElementById('modal-tags');
+            tagsContainer.innerHTML = spot.tags.map(tag => `
+                <span class="bg-slate-100 text-slate-600 text-[10px] sm:text-xs font-semibold px-2.5 py-0.5 rounded">
+                    ${tag}
+                </span>
+            `).join('');
+
+            // 地圖連結
+            const mapQuery = encodeURIComponent(`${spot.name} 台中`);
+            document.getElementById('modal-map-link').href = `https://www.google.com/maps/search/?api=1&query=${mapQuery}`;
+
+            // 收藏按鈕樣式與事件
+            const collectBtn = document.getElementById('modal-collect-btn');
+            
+            // 重綁定點擊事件
+            collectBtn.onclick = () => {
+                toggleCollect(null, spot.id);
+                // 更新 Modal 的收藏按鈕文字與樣式
+                updateModalCollectBtn(spot.id);
+            };
+            
+            updateModalCollectBtn(spot.id);
+
+            // 載入該景點評論
+            renderSpotReviews(spotId);
+
+            // 顯示 Modal
+            const modal = document.getElementById('detail-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        // ==================== 評論系統邏輯 ====================
+        function toggleReviewForm(show) {
+            if (show && !isLoggedIn) {
+                showToast('⚠️ 請先登入會員以啟用評論功能！');
+                showLoginScreen();
+                return;
+            }
+            
+            const form = document.getElementById('review-form');
+            if (show) {
+                form.classList.remove('hidden');
+                setReviewRating(5); // 預設 5 星
+                document.getElementById('review-content').value = '';
+            } else {
+                form.classList.add('hidden');
+            }
+        }
+
+        function setReviewRating(rating) {
+            currentRatingSelection = rating;
+            const stars = document.querySelectorAll('#star-selector .star-btn');
+            stars.forEach((btn, index) => {
+                if (index < rating) {
+                    btn.className = "star-btn hover:scale-110 transition-transform text-lg text-yellow-400";
+                } else {
+                    btn.className = "star-btn hover:scale-110 transition-transform text-lg text-slate-300";
+                }
+            });
+        }
+
+        function submitReview(event) {
+            event.preventDefault();
+            if (!isLoggedIn) {
+                showToast('⚠️ 請先登入會員以發表評論。');
+                showLoginScreen();
+                return;
+            }
+            
+            const content = document.getElementById('review-content').value.trim();
+            if (!content) return;
+            
+            const newReview = {
+                author: currentUser || '台中旅人',
+                rating: currentRatingSelection,
+                content: content,
+                date: new Date().toISOString().split('T')[0]
+            };
+            
+            if (!userReviews[currentSpotIdForReview]) {
+                userReviews[currentSpotIdForReview] = [];
+            }
+            
+            userReviews[currentSpotIdForReview].unshift(newReview);
+            localStorage.setItem('userReviews', JSON.stringify(userReviews));
+            
+            showToast('✨ 評價提交成功！感謝您的分享。');
+            toggleReviewForm(false);
+            renderSpotReviews(currentSpotIdForReview);
+
+            // GA4 自訂事件追蹤
+            if (typeof gtag === 'function') {
+                gtag('event', 'submit_spot_review', {
+                    'spot_id': currentSpotIdForReview,
+                    'rating': currentRatingSelection
+                });
+            }
+        }
+
+        function renderSpotReviews(spotId) {
+            const listContainer = document.getElementById('modal-reviews-list');
+            const defaultList = defaultReviews[spotId] || [];
+            const userList = userReviews[spotId] || [];
+            const allReviews = [...userList, ...defaultList];
+            
+            const summarySpan = document.getElementById('modal-reviews-summary');
+            if (allReviews.length === 0) {
+                summarySpan.innerText = '★ 0.0 (0 則)';
+                listContainer.innerHTML = `
+                    <div class="text-center py-6 text-slate-400 text-xs">
+                        <i class="fa-regular fa-comment-dots text-xl mb-1.5 block text-slate-300"></i>
+                        目前尚無旅客評論，歡迎您成為首位分享者！
+                    </div>
+                `;
+                return;
+            }
+            
+            const totalRating = allReviews.reduce((sum, r) => sum + r.rating, 0);
+            const avgRating = (totalRating / allReviews.length).toFixed(1);
+            summarySpan.innerText = `★ ${avgRating} (${allReviews.length} 則)`;
+            
+            listContainer.innerHTML = allReviews.map(r => {
+                let starsHtml = '';
+                for (let i = 1; i <= 5; i++) {
+                    if (i <= r.rating) {
+                        starsHtml += '<i class="fa-solid fa-star text-yellow-400 mr-0.5"></i>';
+                    } else {
+                        starsHtml += '<i class="fa-solid fa-star text-slate-200 mr-0.5"></i>';
+                    }
+                }
+                
+                return `
+                    <div class="bg-slate-50 border border-slate-100 rounded-xl p-3 text-xs sm:text-sm fade-in">
+                        <div class="flex justify-between items-center mb-1.5">
+                            <div class="flex items-center gap-1.5">
+                                <span class="font-bold text-slate-800">${r.author}</span>
+                                <div class="flex text-[10px]">
+                                    ${starsHtml}
+                                </div>
+                            </div>
+                            <span class="text-[10px] text-slate-400">${r.date}</span>
+                        </div>
+                        <p class="text-slate-600 leading-relaxed text-xs sm:text-sm">${r.content}</p>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // ==================== 行為追蹤與後台管理邏輯 ====================
+        function trackSpotAction(spotId, action) {
+            if (!spotAnalytics[spotId]) {
+                spotAnalytics[spotId] = { clicks: 0, collects: 0 };
+            }
+            if (action === 'click') {
+                spotAnalytics[spotId].clicks += 1;
+            } else if (action === 'collect') {
+                spotAnalytics[spotId].collects += 1;
+            }
+            localStorage.setItem('spotAnalytics', JSON.stringify(spotAnalytics));
+
+            // Google Analytics 4 (GA4) 自訂事件追蹤
+            if (typeof gtag === 'function') {
+                const spot = spotsData.find(s => s.id === spotId);
+                if (spot) {
+                    if (action === 'click') {
+                        gtag('event', 'view_spot_detail', {
+                            'spot_id': spot.id,
+                            'spot_name': spot.name,
+                            'spot_category': spot.category,
+                            'spot_district': spot.district
+                        });
+                    } else if (action === 'collect') {
+                        gtag('event', 'collect_spot_action', {
+                            'spot_id': spot.id,
+                            'spot_name': spot.name,
+                            'action_type': 'add'
+                        });
+                    } else if (action === 'uncollect') {
+                        gtag('event', 'collect_spot_action', {
+                            'spot_id': spot.id,
+                            'spot_name': spot.name,
+                            'action_type': 'remove'
+                        });
+                    }
+                }
+            }
+        }
+
+        function showAdminDashboardPage() {
+            if (!isLoggedIn || currentUser !== '系統管理員') {
+                showToast('⚠️ 您的帳號無權限訪問此管理後台。');
+                return;
+            }
+
+            // 切換視圖
+            document.getElementById('hero-header').classList.add('hidden');
+            document.getElementById('explore-view').classList.add('hidden');
+            document.getElementById('favorites-view').classList.add('hidden');
+            document.getElementById('admin-dashboard-view').classList.remove('hidden');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+
+            // 運算並渲染數據
+            renderDashboardData();
+
+            // GA4 虛擬頁面瀏覽追蹤
+            if (typeof gtag === 'function') {
+                gtag('event', 'page_view', {
+                    page_title: '數據分析後台',
+                    page_path: '/admin-dashboard'
+                });
+            }
+        }
+
+        function renderDashboardData() {
+            let totalClicks = 0;
+            let totalCollects = 0;
+            
+            // 整理景點分析數據
+            const spotsStats = spotsData.map(spot => {
+                const stats = spotAnalytics[spot.id] || { clicks: 0, collects: 0 };
+                totalClicks += stats.clicks;
+                totalCollects += stats.collects;
+                
+                // 綜合熱門度評分：點擊量 * 1 + 收藏量 * 3
+                const popularity = stats.clicks * 1 + stats.collects * 3;
+                
+                // 取得類別標籤中文
+                let catLabel = '未知';
+                if (spot.category === 'nature') catLabel = '自然風景';
+                else if (spot.category === 'culture') catLabel = '文化藝術';
+                else if (spot.category === 'food') catLabel = '美食市集';
+                else if (spot.category === 'family') catLabel = '親子休閒';
+                
+                return {
+                    id: spot.id,
+                    name: spot.name,
+                    district: spot.district,
+                    categoryLabel: catLabel,
+                    clicks: stats.clicks,
+                    collects: stats.collects,
+                    popularity: popularity
+                };
+            });
+
+            // 更新總計數字
+            document.getElementById('dash-total-clicks').innerText = totalClicks;
+            document.getElementById('dash-total-collects').innerText = totalCollects;
+
+            // 1. 渲染點擊排行榜 Top 5
+            const topClicks = [...spotsStats].sort((a, b) => b.clicks - a.clicks).slice(0, 5);
+            const maxClicks = topClicks[0]?.clicks || 1;
+            
+            const clicksChartContainer = document.getElementById('chart-clicks-container');
+            clicksChartContainer.innerHTML = topClicks.map((s, idx) => {
+                const percent = Math.max(5, Math.round((s.clicks / maxClicks) * 100));
+                const colors = ['from-sky-500 to-tc-blue', 'from-blue-500 to-sky-500', 'from-sky-400 to-blue-400', 'from-slate-400 to-slate-500', 'from-slate-300 to-slate-400'];
+                const badgeColor = idx === 0 ? 'bg-amber-500 text-white' : 'bg-slate-200 text-slate-700';
+                
+                return `
+                    <div class="space-y-1">
+                        <div class="flex justify-between items-center text-[11px] sm:text-xs">
+                            <div class="flex items-center gap-2 font-bold text-slate-800">
+                                <span class="w-5 h-5 rounded-full flex items-center justify-center text-[10px] text-white ${badgeColor}">${idx + 1}</span>
+                                <span class="line-clamp-1">${s.name}</span>
+                            </div>
+                            <span class="text-slate-500 font-bold flex-shrink-0">${s.clicks} 次點擊</span>
+                        </div>
+                        <div class="w-full bg-slate-100 rounded-full h-3 overflow-hidden border border-slate-200/30">
+                            <div class="bg-gradient-to-r ${colors[idx] || 'from-slate-300 to-slate-400'} h-full rounded-full transition-all duration-1000" style="width: ${percent}%"></div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            // 2. 渲染收藏排行榜 Top 5
+            const topCollects = [...spotsStats].sort((a, b) => b.collects - a.collects).slice(0, 5);
+            const maxCollects = topCollects[0]?.collects || 1;
+            
+            const collectsChartContainer = document.getElementById('chart-collects-container');
+            collectsChartContainer.innerHTML = topCollects.map((s, idx) => {
+                const percent = Math.max(5, Math.round((s.collects / maxCollects) * 100));
+                const colors = ['from-rose-500 to-pink-500', 'from-pink-500 to-rose-400', 'from-rose-400 to-pink-400', 'from-slate-400 to-slate-500', 'from-slate-300 to-slate-400'];
+                const badgeColor = idx === 0 ? 'bg-rose-500 text-white' : 'bg-slate-200 text-slate-700';
+                
+                return `
+                    <div class="space-y-1">
+                        <div class="flex justify-between items-center text-[11px] sm:text-xs">
+                            <div class="flex items-center gap-2 font-bold text-slate-800">
+                                <span class="w-5 h-5 rounded-full flex items-center justify-center text-[10px] text-white ${badgeColor}">${idx + 1}</span>
+                                <span class="line-clamp-1">${s.name}</span>
+                            </div>
+                            <span class="text-slate-500 font-bold flex-shrink-0">${s.collects} 次收藏</span>
+                        </div>
+                        <div class="w-full bg-slate-100 rounded-full h-3 overflow-hidden border border-slate-200/30">
+                            <div class="bg-gradient-to-r ${colors[idx] || 'from-slate-300 to-slate-400'} h-full rounded-full transition-all duration-1000" style="width: ${percent}%"></div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            // 3. 渲染地區熱門度分析 Top 5
+            const districtMap = {};
+            spotsStats.forEach(s => {
+                const dist = s.district || '其他';
+                if (!districtMap[dist]) {
+                    districtMap[dist] = { name: dist, clicks: 0, collects: 0 };
+                }
+                districtMap[dist].clicks += s.clicks;
+                districtMap[dist].collects += s.collects;
+            });
+            const topDistricts = Object.values(districtMap).sort((a, b) => b.clicks - a.clicks).slice(0, 5);
+            const maxDistrictClicks = topDistricts[0]?.clicks || 1;
+
+            const districtsChartContainer = document.getElementById('chart-districts-container');
+            districtsChartContainer.innerHTML = topDistricts.map((d, idx) => {
+                const percent = Math.max(5, Math.round((d.clicks / maxDistrictClicks) * 100));
+                const colors = ['from-emerald-500 to-teal-500', 'from-teal-500 to-emerald-400', 'from-emerald-400 to-teal-400', 'from-slate-400 to-slate-500', 'from-slate-300 to-slate-400'];
+                const badgeColor = idx === 0 ? 'bg-emerald-500 text-white' : 'bg-slate-200 text-slate-700';
+
+                return `
+                    <div class="space-y-1">
+                        <div class="flex justify-between items-center text-[11px] sm:text-xs">
+                            <div class="flex items-center gap-2 font-bold text-slate-800">
+                                <span class="w-5 h-5 rounded-full flex items-center justify-center text-[10px] text-white ${badgeColor}">${idx + 1}</span>
+                                <span class="line-clamp-1">${d.name}</span>
+                            </div>
+                            <span class="text-slate-500 font-bold flex-shrink-0">${d.clicks} 次點擊</span>
+                        </div>
+                        <div class="w-full bg-slate-100 rounded-full h-3 overflow-hidden border border-slate-200/30">
+                            <div class="bg-gradient-to-r ${colors[idx] || 'from-slate-300 to-slate-400'} h-full rounded-full transition-all duration-1000" style="width: ${percent}%"></div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            // 4. 渲染所有景點數據明細表格 (排序依綜合熱門度)
+            const sortedDetails = [...spotsStats].sort((a, b) => b.popularity - a.popularity);
+            const tableBody = document.getElementById('dash-table-body');
+            
+            tableBody.innerHTML = sortedDetails.map(s => {
+                return `
+                    <tr class="hover:bg-slate-50 transition-colors">
+                        <td class="px-6 py-3.5 font-bold text-slate-900">${s.name}</td>
+                        <td class="px-6 py-3.5 text-slate-500">${s.district}</td>
+                        <td class="px-6 py-3.5">
+                            <span class="px-2 py-1 rounded-lg text-[10px] font-bold bg-slate-100 text-slate-600">
+                                ${s.categoryLabel}
+                            </span>
+                        </td>
+                        <td class="px-6 py-3.5 text-center font-bold text-slate-700">${s.clicks}</td>
+                        <td class="px-6 py-3.5 text-center font-bold text-slate-700">${s.collects}</td>
+                        <td class="px-6 py-3.5 text-center">
+                            <span class="px-2.5 py-1 rounded-full text-xs font-black bg-tc-blue/10 text-tc-blue">
+                                ${s.popularity}
+                            </span>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        function updateModalCollectBtn(spotId) {
+            const isCollected = collectedSpots.includes(spotId);
+            const collectBtn = document.getElementById('modal-collect-btn');
+            if (isCollected) {
+                collectBtn.innerHTML = `<i class="fa-solid fa-heart"></i> 取消收藏`;
+                collectBtn.className = "flex-grow bg-slate-300 hover:bg-slate-400 text-slate-800 py-2.5 rounded-xl text-xs sm:text-sm font-bold shadow-md transition-all active:scale-[0.98] flex items-center justify-center gap-1.5";
+            } else {
+                collectBtn.innerHTML = `<i class="fa-regular fa-heart"></i> 加入收藏`;
+                collectBtn.className = "flex-grow bg-tc-orange hover:bg-orange-500 text-white py-2.5 rounded-xl text-xs sm:text-sm font-bold shadow-md transition-all active:scale-[0.98] flex items-center justify-center gap-1.5";
+            }
+        }
+
+        function closeDetailModal() {
+            const modal = document.getElementById('detail-modal');
+            modal.classList.remove('flex');
+            modal.classList.add('hidden');
+        }
+
+        // ==================== Toast 通知邏輯 ====================
+        function showToast(message) {
+            const toast = document.getElementById('toast-notification');
+            const msgSpan = document.getElementById('toast-message');
+            msgSpan.innerText = message;
+            
+            // 判斷是否為警告或資訊
+            const icon = document.getElementById('toast-icon');
+            if (message.startsWith('⚠️')) {
+                icon.className = "fa-solid fa-triangle-exclamation text-yellow-500 text-base";
+                msgSpan.innerText = message.replace('⚠️', '').trim();
+            } else if (message.startsWith('💡')) {
+                icon.className = "fa-solid fa-circle-info text-blue-400 text-base";
+                msgSpan.innerText = message.replace('💡', '').trim();
+            } else if (message.startsWith('💖') || message.startsWith('💔')) {
+                icon.className = "fa-solid fa-heart text-tc-rose text-base";
+                msgSpan.innerText = message.replace(/[💖💔]/g, '').trim();
+            } else if (message.startsWith('🗑️')) {
+                icon.className = "fa-solid fa-trash-can text-slate-400 text-base";
+                msgSpan.innerText = message.replace('🗑️', '').trim();
+            } else if (message.startsWith('🔑')) {
+                icon.className = "fa-solid fa-key text-emerald-500 text-base";
+                msgSpan.innerText = message.replace('🔑', '').trim();
+            } else {
+                icon.className = "fa-solid fa-circle-check text-emerald-500 text-base";
+            }
+
+            // 重啟動畫
+            toast.classList.remove('toast-show');
+            void toast.offsetWidth; // 觸發重繪 (Reflow)
+            toast.classList.add('toast-show');
+        }
+
+        // ==================== 上傳新增景點邏輯 ====================
+        function toggleAddSpotModal(show) {
+            if (show && (!isLoggedIn || currentUser !== '系統管理員')) {
+                showToast('⚠️ 僅系統管理員可以新增景點！');
+                return;
+            }
+            const modal = document.getElementById('add-spot-modal');
+            if (show) {
+                modal.classList.remove('hidden');
+                modal.classList.add('flex');
+                document.getElementById('add-spot-form').reset();
+            } else {
+                modal.classList.remove('flex');
+                modal.classList.add('hidden');
+            }
+        }
+
+        async function submitNewSpot(event) {
+            event.preventDefault();
+            if (!isLoggedIn || currentUser !== '系統管理員') {
+                showToast('⚠️ 僅系統管理員有權限執行此動作。');
+                return;
+            }
+
+            const formData = new FormData();
+            formData.append('category', document.getElementById('add-category').value);
+            formData.append('name', document.getElementById('add-name').value.trim());
+            formData.append('district', document.getElementById('add-district').value);
+            formData.append('duration', document.getElementById('add-duration').value.trim());
+            formData.append('bestTime', document.getElementById('add-bestTime').value.trim());
+            formData.append('tags', document.getElementById('add-tags').value.trim());
+            formData.append('intro', document.getElementById('add-intro').value.trim());
+            formData.append('image', document.getElementById('add-image').files[0]);
+
+            try {
+                showToast('⏳ 正在上傳圖片並寫入資料庫...');
+                const response = await fetch('api.php', {
+                    method: 'POST',
+                    body: formData
+                });
+                const result = await response.json();
+                if (result.status === 'success') {
+                    showToast('🎉 ' + result.message);
+                    toggleAddSpotModal(false);
+
+                    // GA4 自訂事件追蹤
+                    if (typeof gtag === 'function') {
+                        gtag('event', 'admin_create_spot', {
+                            'spot_category': document.getElementById('add-category').value,
+                            'spot_district': document.getElementById('add-district').value
+                        });
+                    }
+                    // 重新載入資料庫數據
+                    await loadSpotsFromDatabase();
+                    // 如果在管理後台，重新渲染明細數據
+                    if (!document.getElementById('admin-dashboard-view').classList.contains('hidden')) {
+                        renderDashboardData();
+                    }
+                    // 更新前台景點顯示
+                    renderSpots();
+                } else {
+                    showToast('⚠️ 新增失敗: ' + result.message);
+                }
+            } catch (error) {
+                console.error(error);
+                showToast('❌ 伺服器錯誤，上傳失敗。');
+            }
+        }
+    </script>
+</body>
+</html>
